@@ -106,8 +106,9 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
           gemm_param.c.primary = (i_k_layer > 0) ? (void *)((CType *)scratch_C[i_k_layer - 1] + i_n * M * bn + i_m * bm)
                                                  : (void *)((CType *)C + i_n * M * bn + i_m * bm);
         } else {
-          gemm_param.c.primary = (i_k_layer > 0) ? (void *)((CType *)scratch_C[i_k_layer - 1] + i_n * M * bn + i_m * bn * bm)
-                                                 : (void *)((CType *)C + i_n * M * bn + i_m * bn * bm);
+          const long c_off = c_tile_offset(config, i_sfc % (Mb * Nb), i_m, i_n);
+          gemm_param.c.primary = (i_k_layer > 0) ? (void *)((CType *)scratch_C[i_k_layer - 1] + c_off)
+                                                 : (void *)((CType *)C + c_off);
         }
         if ((i_k == 0) && (K_rounds_per_layer != 1) && !config->force_beta0){
           libxsmm_meltw_unary_param zero_param;
@@ -126,7 +127,7 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
             for (long j = 0; j < bn; j++)
               for (long b = 0; b < bm * (long)sizeof(CType); b += 64) pf(p + j * M * sizeof(CType) + b);
           } else {
-            const char *p = (const char *)(p_base + p_n * M * bn + p_m * bn * bm);
+            const char *p = (const char *)(p_base + c_tile_offset(config, p_sfc % (Mb * Nb), p_m, p_n));
             for (long b = 0; b < bm * bn * (long)sizeof(CType); b += 64) pf(p + b);
           }
         }
@@ -173,9 +174,10 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
             add_param.in1.primary  = (void*)((CType*)C + i_n * M * bn + i_m * bm );
             add_param.out.primary = (void*)((CType*)C + i_n * M * bn + i_m * bm );
           } else {
-            add_param.in0.primary  = (void*)((CType*)scratch_C[0] + i_n * M * bn + i_m * bn * bm );
-            add_param.in1.primary  = (void*)((CType*)C + i_n * M * bn + i_m * bn * bm );
-            add_param.out.primary = (void*)((CType*)C + i_n * M * bn + i_m * bn * bm );
+            const long c_off = c_tile_offset(config, i_red, i_m, i_n);
+            add_param.in0.primary  = (void*)((CType*)scratch_C[0] + c_off );
+            add_param.in1.primary  = (void*)((CType*)C + c_off );
+            add_param.out.primary = (void*)((CType*)C + c_off );
           }
           l_add_kernel(&add_param);
         } else {
@@ -244,7 +246,7 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
             }
           } else if (std::is_same<CType, libxsmm_bfloat16>::value && (bm * bn) % 16 == 0) {
             // Explicit loop: the JIT reduce kernel strides copies by M*N elements and crashes for large C.
-            const long off = i_n * M * bn + i_m * bn * bm;
+            const long off = c_tile_offset(config, i_red, i_m, i_n);
             uint16_t *c_ptr = (uint16_t *)((CType *)C + off);
             for (long e = 0; e < bm * bn; e += 16) {
               __m512 acc = _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(_mm256_loadu_si256((__m256i *)(c_ptr + e))), 16));
@@ -256,11 +258,12 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
             }
           } else {
             CType reduce_scratch[bm*bn];
-            reduce_param.in.primary = (void*)((CType*)scratch_C[0] + i_n * M * bn + i_m * bn * bm );
+            const long c_off = c_tile_offset(config, i_red, i_m, i_n);
+            reduce_param.in.primary = (void*)((CType*)scratch_C[0] + c_off );
             reduce_param.out.primary  = (void*)reduce_scratch;
             add_param.in0.primary  = (void*)reduce_scratch;
-            add_param.in1.primary  = (void*)((CType*)C + i_n * M * bn + i_m * bn * bm );
-            add_param.out.primary = (void*)((CType*)C + i_n * M * bn + i_m * bn * bm );
+            add_param.in1.primary  = (void*)((CType*)C + c_off );
+            add_param.out.primary = (void*)((CType*)C + c_off );
             l_reduce_kernel(&reduce_param);
             l_add_kernel(&add_param);
           }
@@ -270,7 +273,7 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
         if (config->dequant_f32) {
           void *c_block_ptr = (unblocked_bc > 0)
               ? (void*)((CType*)C + i_n * M * bn + i_m * bm)
-              : (void*)((CType*)C + i_n * M * bn + i_m * bn * bm);
+              : (void*)((CType*)C + c_tile_offset(config, i_red, i_m, i_n));
           libxsmm_meqn_param eqn_param;
           libxsmm_matrix_arg arg_array[3];
           arg_array[0].primary = (void*)((float*)config->a_scales + i_m * bm);
@@ -340,7 +343,7 @@ void run_gemm_locked(gemm_config_t *config, DType *A, DType *B, typename output_
         gemm_param.c.primary = c_part;
         brgemm_kernel(&gemm_param);
         if constexpr (skip_c_reduction == 0) {
-          CType *c_tile = C + i_n * M * bn + i_m * bn * bm;
+          CType *c_tile = C + c_tile_offset(config, i_sfc % (Mb * Nb), i_m, i_n);
           c_tile_sync_t *s = &sync[i_n * Mb + i_m];
           c_tile_lock(s);
           if (s->count == 0) {
@@ -626,6 +629,25 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
     for (i = 0; i < n_layers; i++) { repack(A[i], Mb); repack(B[i], Nb); }
     libxsmm_free(tmp);
   }
+  // Permute C tiles between [Nb][Mb] order and SFC order (to_sfc = 0 is the inverse).
+  auto permute_c = [&](CType *dst, const CType *src, bool to_sfc) {
+    const long blk = bm * bn;
+#pragma omp parallel for
+    for (long s = 0; s < Mb * Nb; s++) {
+      int i_m, i_n;
+      sfc_ca_gemm_extract_indices_from_sfc(&i_m, &i_n, gemm_cfg->sfc_index_map, (int)s, gemm_cfg->index_tsize);
+      const long std_off = ((long)i_n * Mb + i_m) * blk;
+      memcpy(dst + (to_sfc ? s * blk : std_off), src + (to_sfc ? std_off : s * blk), blk * sizeof(CType));
+    }
+  };
+  if (gemm_cfg->c_sfc) {
+    CType *tmp = (CType *)libxsmm_aligned_malloc(M * N * sizeof(CType), ALIGNMENT_SIZE);
+    for (i = 0; i < n_layers; i++) {
+      memcpy(tmp, C[i], M * N * sizeof(CType));
+      permute_c(C[i], tmp, true);
+    }
+    libxsmm_free(tmp);
+  }
 
   // Warmup iteration
   run_gemm_n_layers<DType>(n_layers, gemm_cfg, A, B, C);
@@ -643,12 +665,22 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
       // C already holds F32 (dequantized); copy/de-block directly as F32.
       if (unblocked_bc > 0) {
         memcpy((void *)naive_c_opt, (void *)C[n_layers-1], N*M*sizeof(float));
+      } else if (gemm_cfg->c_sfc) {
+        CType *c_std = (CType *)libxsmm_aligned_malloc(M * N * sizeof(CType), ALIGNMENT_SIZE);
+        permute_c(c_std, C[n_layers-1], false);
+        sfc_ca_gemm_matrix_copy_NCNC_to_NC<float>( (void*)c_std, (void*)naive_c_opt, N, M, bn, bm );
+        libxsmm_free(c_std);
       } else {
         sfc_ca_gemm_matrix_copy_NCNC_to_NC<float>( (void*)C[n_layers-1], (void*)naive_c_opt, N, M, bn, bm );
       }
     } else {
       if (unblocked_bc > 0) {
         memcpy((void *)naive_c_lp, (void *)C[n_layers-1], N*M*sizeof(CType));
+      } else if (gemm_cfg->c_sfc) {
+        CType *c_std = (CType *)libxsmm_aligned_malloc(M * N * sizeof(CType), ALIGNMENT_SIZE);
+        permute_c(c_std, C[n_layers-1], false);
+        sfc_ca_gemm_matrix_copy_NCNC_to_NC<CType>( (void*)c_std, (void*)naive_c_lp, N, M, bn, bm );
+        libxsmm_free(c_std);
       } else {
         sfc_ca_gemm_matrix_copy_NCNC_to_NC<CType>( (void*)C[n_layers-1], (void*)naive_c_lp, N, M, bn, bm );
       }

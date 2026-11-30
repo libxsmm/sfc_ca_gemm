@@ -177,7 +177,13 @@ typedef struct
   long c_group;                                 // C grouping (sfc_ca_gemm_groups.hpp): tasks per group, 0 = off
   long c_group_barrier;
   long c_group_layered;
+  long c_sfc;                                   // experiment: SFC_CA_GEMM_C_SFC=1 stores blocked C tiles in SFC order
 } gemm_config_t;
+
+// Element offset of blocked C tile (i_m, i_n) whose SFC position is s.
+static inline long c_tile_offset(const gemm_config_t *cfg, long s, long i_m, long i_n) {
+  return (cfg->c_sfc ? s : i_n * cfg->Mb + i_m) * cfg->bm * cfg->bn;
+}
 
 template <typename DType>
 gemm_config_t *setup_gemm_config(
@@ -280,6 +286,12 @@ gemm_config_t *setup_gemm_config(
     config->round_major = 0;
   }
   if (config->round_major) printf("Experiment: round-major A/B layout (%ld K blocks per round contiguous across panels)\n", brcount);
+  config->c_sfc = (getenv("SFC_CA_GEMM_C_SFC") && atoi(getenv("SFC_CA_GEMM_C_SFC")) > 0) ? 1 : 0;
+  if (config->c_sfc && (unblocked_bc > 0 || Mb % m_step != 0 || Nb % n_step != 0)) {
+    printf("SFC_CA_GEMM_C_SFC needs blocked C and m_step/n_step dividing Mb/Nb; disabled\n");
+    config->c_sfc = 0;
+  }
+  if (config->c_sfc) printf("Experiment: C tiles stored contiguously in SFC order\n");
   if (K_rounds_per_layer == 1 || config->force_beta0) l_flags |= LIBXSMM_GEMM_FLAG_BETA_0;
   if (use_nts > 0) l_flags |= LIBXSMM_GEMM_FLAG_ALIGN_C_NTS_HINT;
   config->zero_kernel = libxsmm_dispatch_meltw_unary(LIBXSMM_MELTW_TYPE_UNARY_XOR, l_unary_shape, LIBXSMM_MELTW_FLAG_UNARY_NONE);
