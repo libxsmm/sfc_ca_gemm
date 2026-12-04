@@ -174,6 +174,9 @@ typedef struct
   long force_beta0;                             // experiment: BETA_0 in every kbf round, no C read-back (results invalid)
   long round_barrier;                           // experiment: SFC_CA_GEMM_ROUND_BARRIER=1 syncs all threads after each K round
   long round_major;                             // experiment: SFC_CA_GEMM_ROUND_MAJOR=1 stores A/B as [Kb/brcount][panel][brcount] blocks
+  long c_group;                                 // C grouping (sfc_ca_gemm_groups.hpp): tasks per group, 0 = off
+  long c_group_barrier;
+  long c_group_layered;
 } gemm_config_t;
 
 template <typename DType>

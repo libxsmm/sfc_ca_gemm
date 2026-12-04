@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "sfc_ca_gemm.hpp"
+#include "sfc_ca_gemm_groups.hpp"
 #include <algorithm>
 
 extern "C" {
@@ -72,9 +73,7 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
     long brcount_use = brcount;
     if (g_thread_start) g_thread_start[omp_get_thread_num()] = getTime();
     if (tileconfig_kernel != NULL) tileconfig_kernel(NULL);
-    for (int i_k = 0; i_k < Kb_per_layer; i_k += brcount){
-#pragma omp for nowait
-      for (int i_sfc = 0; i_sfc < Mb * Nb * K_layers; i_sfc++) {
+    auto task = [&](int i_k, int i_sfc) {
         long brcount_use = brcount;
         libxsmm_gemm_param gemm_param;
         int i_m, i_n, i_k_layer = 0;
@@ -146,9 +145,16 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
           eqn_param.output.primary = gemm_param.c.primary;
           config->dequant_kernel(&eqn_param);
         }
-      }
-      if (config->round_barrier) {
+    };
+    if (config->c_group > 0) {
+      sfc_ca_gemm_run_groups(config, Kb_per_layer, task);
+    } else {
+      for (int i_k = 0; i_k < Kb_per_layer; i_k += brcount) {
+#pragma omp for nowait
+        for (int i_sfc = 0; i_sfc < Mb * Nb * K_layers; i_sfc++) task(i_k, i_sfc);
+        if (config->round_barrier) {
 #pragma omp barrier
+        }
       }
     }
     if (g_thread_done) g_thread_done[omp_get_thread_num()] = getTime();
@@ -602,6 +608,7 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
   
   // Setup GEMM configuration
   gemm_config_t *gemm_cfg = setup_gemm_config<DType>(M, N, K, bm, bn, bk, kbf, K_layers, m_step, n_step, unblocked_bc, use_nts, dequant_f32 ? 1 : 0);
+  sfc_ca_gemm_setup_groups(gemm_cfg, (double)bm * bn * sizeof(CType));
   if (dequant_f32) {
     gemm_cfg->a_scales = (void*)a_scales;
     gemm_cfg->b_scales = (void*)b_scales;
