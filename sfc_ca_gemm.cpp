@@ -12,6 +12,7 @@
 #include "sfc_ca_gemm.hpp"
 #include "sfc_ca_gemm_groups.hpp"
 #include <algorithm>
+#include <vector>
 
 extern "C" {
   #include "knn_model.h"
@@ -615,6 +616,21 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
   if (dequant_f32) {
     gemm_cfg->a_scales = (void*)a_scales;
     gemm_cfg->b_scales = (void*)b_scales;
+  }
+  if (gemm_cfg->a_mpanel) {
+    // Each A block [bk/vp][bm][vp] -> [bm/16][bk/vp][16][vp], so every AMX A tile is one contiguous 1 KB load.
+    const long vp = libxsmm_cpuid_dot_pack_factor(sfc_ca_gemm_get_libxsmm_dtype<DType>()), blk = bk * bm;
+    for (i = 0; i < n_layers; i++) {
+#pragma omp parallel for
+      for (long b = 0; b < Mb * Kb; b++) {
+        DType *p = A[i] + b * blk;
+        std::vector<DType> t(p, p + blk);
+        for (long kp = 0; kp < bk / vp; kp++)
+          for (long m = 0; m < bm; m++)
+            for (long v = 0; v < vp; v++)
+              p[(((m / 16) * (bk / vp) + kp) * 16 + m % 16) * vp + v] = t[(kp * bm + m) * vp + v];
+      }
+    }
   }
   if (gemm_cfg->round_major) {
     const long brc = gemm_cfg->brcount, blk = bk * bm;

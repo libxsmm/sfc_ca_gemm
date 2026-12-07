@@ -1,0 +1,70 @@
+diff --git a/src/generator_gemm.c b/src/generator_gemm.c
+index 725aad949..bc259856c 100644
+--- a/src/generator_gemm.c
++++ b/src/generator_gemm.c
+@@ -1148,7 +1148,9 @@ void libxsmm_generator_gemm_kernel( libxsmm_generated_code*        io_generated_
+       }
+     }
+   } else {
+-    if ( (l_xgemm_desc_mod.lda < l_xgemm_desc_mod.m) && (libxsmm_is_runtime_set_lda_gemm(&l_xgemm_desc_mod) == 0) ) {
++    const int l_amx_a_mpanel = ( io_generated_code->arch >= LIBXSMM_X86_AVX512_SPR ) && ( io_generated_code->arch < LIBXSMM_X86_ALLFEAT ) &&
++                               ( libxsmm_x86_is_amx_a_mpanel_gemm( &l_xgemm_desc_mod ) != 0 );
++    if ( (l_xgemm_desc_mod.lda < l_xgemm_desc_mod.m) && (libxsmm_is_runtime_set_lda_gemm(&l_xgemm_desc_mod) == 0) && (l_amx_a_mpanel == 0) ) {
+       LIBXSMM_HANDLE_ERROR( io_generated_code, LIBXSMM_ERR_LDA );
+       return;
+     }
+diff --git a/src/generator_gemm_amx_microkernel.c b/src/generator_gemm_amx_microkernel.c
+index e6fcce939..e90478f43 100644
+--- a/src/generator_gemm_amx_microkernel.c
++++ b/src/generator_gemm_amx_microkernel.c
+@@ -1727,6 +1727,14 @@ void libxsmm_generator_gemm_amx_microkernel( libxsmm_generated_code*
+     }
+   }
+ 
++  if (libxsmm_x86_is_amx_a_mpanel_gemm( i_xgemm_desc ) != 0) {
++    /* M-panel A: rows m0.. live in panel m0/lda, which starts lda*k elements (not lda*pack) further */
++    for (i = 0; i < 4; i++) {
++      const long long l_m0 = (_im[i] >= 0) ? _im_offset_prefix_sums[_im[i]] : 0;
++      _A_offsets[i] += (l_m0 / i_xgemm_desc->lda) * ((long long)i_xgemm_desc->lda * i_xgemm_desc->k * i_micro_kernel_config->datatype_size_in - (long long)i_xgemm_desc->lda * 4);
++    }
++  }
++
+   /* Now copy over the GEMM traversal meta-data for later usage by the store function if needed */
+   i_micro_kernel_config->use_paired_tilestores = use_paired_tilestores;
+   for (i = 0; i < 4; i++) {
+diff --git a/src/generator_gemm_common.c b/src/generator_gemm_common.c
+index dc5b0dff4..246534421 100644
+--- a/src/generator_gemm_common.c
++++ b/src/generator_gemm_common.c
+@@ -271,6 +271,17 @@ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Abf8_Bbf16_gemm ( const libxsmm_g
+   return result;
+ }
+ 
++LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_amx_a_mpanel_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc ) {
++  const libxsmm_datatype l_ab = (libxsmm_datatype)LIBXSMM_GEMM_GETENUM_AB_COMMON_PREC( i_xgemm_desc->datatype );
++  unsigned int result = ( ((i_xgemm_desc->flags & LIBXSMM_GEMM_FLAG_VNNI_A) != 0) &&
++                          ((i_xgemm_desc->flags & (LIBXSMM_GEMM_FLAG_TRANS_A | LIBXSMM_GEMM_FLAG_TRANS_B | LIBXSMM_GEMM_FLAG_DECOMPRESS_A_VIA_BITMASK | LIBXSMM_GEMM_FLAG_INTLV_A_FORMAT)) == 0) &&
++                          (libxsmm_is_runtime_set_lda_gemm( i_xgemm_desc ) == 0) &&
++                          (LIBXSMM_DATATYPE_BF16 == l_ab || LIBXSMM_DATATYPE_F16 == l_ab) &&
++                          (i_xgemm_desc->lda > 0) && (i_xgemm_desc->lda < i_xgemm_desc->m) && (i_xgemm_desc->lda % 16 == 0) &&
++                          (i_xgemm_desc->m % i_xgemm_desc->lda == 0) && (i_xgemm_desc->m <= 32) ) ? 1 : 0;
++  return result;
++}
++
+ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Abf8_Bf16_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc ) {
+   unsigned int result = ( (LIBXSMM_DATATYPE_BF8 == LIBXSMM_GEMM_GETENUM_A_PREC( i_xgemm_desc->datatype )) &&
+                           (LIBXSMM_DATATYPE_F16 == LIBXSMM_GEMM_GETENUM_B_PREC( i_xgemm_desc->datatype )) &&
+diff --git a/src/generator_gemm_common.h b/src/generator_gemm_common.h
+index 86fac1299..54a638041 100644
+--- a/src/generator_gemm_common.h
++++ b/src/generator_gemm_common.h
+@@ -64,6 +64,9 @@ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Abyte_Bi8_gemm ( const libxsmm_ge
+ 
+ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Abf8_Bbf16_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc );
+ 
++/* AMX VNNI-A with lda < m: A is stored as M-panels of lda columns, [m/lda][k/pack][lda][pack], so every A tile is one contiguous load */
++LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_amx_a_mpanel_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc );
++
+ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Abf8_Bf16_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc );
+ 
+ LIBXSMM_API_INTERN unsigned int libxsmm_x86_is_Ahf8_Bbf16_gemm ( const libxsmm_gemm_descriptor* i_xgemm_desc );

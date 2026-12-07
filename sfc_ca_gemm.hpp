@@ -178,6 +178,7 @@ typedef struct
   long c_group_barrier;
   long c_group_layered;
   long c_sfc;                                   // experiment: SFC_CA_GEMM_C_SFC=1 stores blocked C tiles in SFC order
+  long a_mpanel;                                // experiment: SFC_CA_GEMM_A_MPANEL=1 stores A blocks as [bm/16][bk/2][16][2] (lda=16)
 } gemm_config_t;
 
 // Element offset of blocked C tile (i_m, i_n) whose SFC position is s.
@@ -272,7 +273,14 @@ gemm_config_t *setup_gemm_config(
   auto l_flags = LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N') | LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG | LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG;
   auto l_tc_flags = LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG | LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N');
   auto l_tr_flags = LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG | LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N');
-  auto l_shape = libxsmm_create_gemm_shape(bm, bn, bk, bm, (unblocked_bc == 1) ? K : bk, (unblocked_bc > 0) ? M : bm, dtype, dtype, dtype_out, dtype_comp);
+  config->a_mpanel = (getenv("SFC_CA_GEMM_A_MPANEL") && atoi(getenv("SFC_CA_GEMM_A_MPANEL")) > 0) ? 1 : 0;
+  if (config->a_mpanel && (dtype != LIBXSMM_DATATYPE_BF16 || bm != 32)) {
+    printf("SFC_CA_GEMM_A_MPANEL needs BF16 and bm=32; disabled\n");
+    config->a_mpanel = 0;
+  }
+  if (config->a_mpanel) printf("Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)\n");
+  const long lda_A = config->a_mpanel ? 16 : bm;
+  auto l_shape = libxsmm_create_gemm_shape(bm, bn, bk, lda_A, (unblocked_bc == 1) ? K : bk, (unblocked_bc > 0) ? M : bm, dtype, dtype, dtype_out, dtype_comp);
   auto l_prefetch_flags = LIBXSMM_GEMM_PREFETCH_NONE;
   auto l_brconfig = libxsmm_create_gemm_batch_reduce_config(LIBXSMM_GEMM_BATCH_REDUCE_STRIDE, bm * bk * sizeof(DType), (unblocked_bc == 1) ? bk * sizeof(DType) : bk * bn * sizeof(DType), brcount);
   auto l_unary_shape = libxsmm_create_meltw_unary_shape((unblocked_bc > 0) ? bm : bm * bn, (unblocked_bc > 0) ? bn : 1, (unblocked_bc > 0) ? M : bm * bn, (unblocked_bc > 0) ? M : bm * bn, dtype_out, dtype_out, dtype_comp);
@@ -351,7 +359,7 @@ gemm_config_t *setup_gemm_config(
   if (config->locked_reduction) {
     auto p_flags = LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N') | LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG |
                    LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG | LIBXSMM_GEMM_FLAG_BETA_0;
-    auto p_shape = libxsmm_create_gemm_shape(bm, bn, bk, bm, bk, bm, dtype, dtype, dtype_comp, dtype_comp);
+    auto p_shape = libxsmm_create_gemm_shape(bm, bn, bk, lda_A, bk, bm, dtype, dtype, dtype_comp, dtype_comp);
     config->brgemm_partial_kernel = libxsmm_dispatch_brgemm(p_shape, p_flags, LIBXSMM_GEMM_PREFETCH_NONE, l_brconfig);
     config->tileconfig_kernel = libxsmm_dispatch_tilecfg_gemm(p_shape, l_tc_flags);
     config->tilerelease_kernel = libxsmm_dispatch_tilecfg_gemm(p_shape, l_tr_flags);
