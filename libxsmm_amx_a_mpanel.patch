@@ -13,6 +13,57 @@ index 725aad949..bc259856c 100644
        LIBXSMM_HANDLE_ERROR( io_generated_code, LIBXSMM_ERR_LDA );
        return;
      }
+diff --git a/src/generator_gemm_amx.c b/src/generator_gemm_amx.c
+index 8287b033a..1df407514 100644
+--- a/src/generator_gemm_amx.c
++++ b/src/generator_gemm_amx.c
+@@ -3577,6 +3577,11 @@ void libxsmm_generator_gemm_load_C_amx( libxsmm_generated_code*            io_ge
+   unsigned int l_is_Ai4_Bi8_gemm = libxsmm_x86_is_Ai4_Bi8_gemm(i_xgemm_desc);
+   unsigned int gp_reg_zpt = gp_reg_bias;
+   unsigned int gp_ldc_aux = i_gp_reg_mapping->gp_reg_ldb;
++  const char *const l_env_paired_cload = getenv("LIBXSMM_X86_AMX_GEMM_PAIRED_C_LOAD");
++  const unsigned int l_paired_cload = ( (l_env_paired_cload != NULL && atoi(l_env_paired_cload) > 0) &&
++      (LIBXSMM_DATATYPE_BF16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype ) || LIBXSMM_DATATYPE_F16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype )) &&
++      (m_tiles == 2) && (m_blocking_info->sizes[0] == 16) && (m_blocking_info->sizes[1] == 16) &&
++      (i_micro_kernel_config->fused_colbias == 0) && (libxsmm_is_runtime_set_ldc_gemm( i_xgemm_desc ) == 0) ) ? 1 : 0;
+ 
+   if (l_is_Ai4_Bi8_gemm > 0 && (i_xgemm_desc->flags & LIBXSMM_GEMM_FLAG_USE_COL_VEC_ZPT) > 0) {
+     libxsmm_x86_instruction_push_reg( io_generated_code, gp_reg_zpt );
+@@ -3612,7 +3617,33 @@ void libxsmm_generator_gemm_load_C_amx( libxsmm_generated_code*            io_ge
+       libxsmm_generator_gemm_getval_stack_var( io_generated_code, i_micro_kernel_config, LIBXSMM_GEMM_STACK_VAR_GEMM_SCRATCH_PTR, gp_reg_gemm_scratch );
+       i_m_offset = 0;
+       i_m_offset_bias = 0;
+-      for (im = 0; im < m_tiles; im++) {
++      if (l_paired_cload > 0) {
++        /* Both 16-row M tiles of a column form one 64 B C line: read it once so C is streamed line by line */
++        const int l_tile1_scratch = 16 * i_micro_kernel_config->gemm_scratch_ld * 4;
++        i_n_offset = 0;
++        for (in = 0; in < n_tiles; in++) {
++          for (col = 0; col < n_blocking_info->sizes[in]; col++) {
++            const unsigned int l_lo = (col % 4) * 2 + i_micro_kernel_config->reserved_zmms, l_hi = l_lo + 1;
++            libxsmm_x86_instruction_vec_move( io_generated_code, i_micro_kernel_config->instruction_set, LIBXSMM_X86_INSTR_VMOVDQU16,
++                i_gp_reg_mapping->gp_reg_c, LIBXSMM_X86_GP_REG_UNDEF, 0,
++                (i_n_offset + col) * i_xgemm_desc->ldc * i_micro_kernel_config->datatype_size_out, 'z', l_lo, 0, 1, 0 );
++            libxsmm_x86_instruction_vec_compute_2reg_imm8( io_generated_code, LIBXSMM_X86_INSTR_VEXTRACTI64X4, 'z', l_lo, l_hi, 0x1 );
++            libxsmm_generator_cvt_to_ps_avx512( io_generated_code, 'z', (libxsmm_datatype)LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype ), l_lo, l_lo );
++            libxsmm_generator_cvt_to_ps_avx512( io_generated_code, 'z', (libxsmm_datatype)LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype ), l_hi, l_hi );
++            libxsmm_x86_instruction_vec_move( io_generated_code, i_micro_kernel_config->instruction_set, LIBXSMM_X86_INSTR_VMOVUPS,
++                gp_reg_gemm_scratch, LIBXSMM_X86_GP_REG_UNDEF, 0, col * i_micro_kernel_config->gemm_scratch_ld * 4, 'z', l_lo, 0, 0, 1 );
++            libxsmm_x86_instruction_vec_move( io_generated_code, i_micro_kernel_config->instruction_set, LIBXSMM_X86_INSTR_VMOVUPS,
++                gp_reg_gemm_scratch, LIBXSMM_X86_GP_REG_UNDEF, 0, l_tile1_scratch + col * i_micro_kernel_config->gemm_scratch_ld * 4, 'z', l_hi, 0, 0, 1 );
++          }
++          for (im = 0; im < 2; im++) {
++            libxsmm_x86_instruction_tile_move( io_generated_code, i_micro_kernel_config->instruction_set, LIBXSMM_X86_INSTR_TILELOADD,
++                gp_reg_gemm_scratch, i_gp_reg_mapping->gp_reg_ldc, 4, im * l_tile1_scratch,
++                ((n_tiles == 1) && (l_enforce_Mx1_amx_tile_blocking == 0)) ? im * 2 : im * n_tiles + in );
++          }
++          i_n_offset += n_blocking_info->sizes[in];
++        }
++      }
++      for (im = 0; im < ((l_paired_cload > 0) ? 0 : m_tiles); im++) {
+         unsigned int vload_instr = (LIBXSMM_DATATYPE_BF16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype ) || LIBXSMM_DATATYPE_F16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype )) ? LIBXSMM_X86_INSTR_VMOVDQU16 : LIBXSMM_X86_INSTR_VMOVDQU8;
+         char vload_name = (LIBXSMM_DATATYPE_BF16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype ) || LIBXSMM_DATATYPE_F16 == LIBXSMM_GEMM_GETENUM_C_PREC( i_xgemm_desc->datatype )) ? 'y' : 'x';
+         i_n_offset = 0;
 diff --git a/src/generator_gemm_amx_microkernel.c b/src/generator_gemm_amx_microkernel.c
 index e6fcce939..e90478f43 100644
 --- a/src/generator_gemm_amx_microkernel.c
