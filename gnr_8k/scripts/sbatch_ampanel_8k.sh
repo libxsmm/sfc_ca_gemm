@@ -10,7 +10,7 @@
 #SBATCH --error=gnr_8k/ampanel_8k_%j.err
 # 8192^3 BF16 on GNR socket 0: contiguous AMX A tiles (SFC_CA_GEMM_A_MPANEL) off/on, branch sfc_contig_amx_tiles.
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 source "${ONEAPI_VARS:-/opt/intel/oneapi/setvars.sh}" --force > /dev/null 2>&1
 
 export OMP_NUM_THREADS=128 KMP_AFFINITY=granularity=fine,compact,1,0

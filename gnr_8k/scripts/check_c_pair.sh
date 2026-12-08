@@ -1,6 +1,6 @@
 #!/bin/bash
 # Correctness of the paired C load (LIBXSMM_X86_AMX_GEMM_PAIRED_C_LOAD) with A_MPANEL, 2k^3, plus JIT dump; run from the worktree.
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 source "${ONEAPI_VARS:-/opt/intel/oneapi/setvars.sh}" --force > /dev/null 2>&1
 export OMP_NUM_THREADS=128 KMP_AFFINITY=granularity=fine,compact,1,0
 export LIBXSMM_X86_AMX_GEMM_STREAMING_A=1 LIBXSMM_X86_AMX_GEMM_STREAMING_B=1
