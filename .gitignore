@@ -1,0 +1,10 @@
+# build outputs and local LIBXSMM checkout
+/libxsmm/
+/sfc_ca_gemm
+/sfc_ca_gemm_align64
+/brgemm_stream
+/brgemm_l2
+*_build.log
+/jitdump/
+/thread_work_assignment.txt
+/perf_*_gnr.txt

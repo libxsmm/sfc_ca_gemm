@@ -95,8 +95,11 @@ export LIBXSMM_X86_AMX_GEMM_STREAMING_A=1 LIBXSMM_X86_AMX_GEMM_STREAMING_B=1
 export SFC_CA_GEMM_ROUND_MAJOR=1   # A/B stored per K round; needs brcount | Kb/K_layers (power-of-2 kbf)
 export SFC_CA_GEMM_PF_C=1          # prefetch the next task's C tile; larger distances are slower
 export SFC_CA_GEMM_FLOPS_PER_CYCLE=<peak FLOPs/cycle/core>   # % of peak uses the measured core clock
-numactl -m 0 -C 0-<cores-1> ./sfc_ca_gemm M N K 32 32 32 <kbf> <K_layers> -1 <iters> 0 BF16 1 1
+numactl --interleave=<nodes of the cores> -C 0-<cores-1> ./sfc_ca_gemm M N K 32 32 32 <kbf> <K_layers> -1 <iters> 0 BF16 1 1
 ```
+
+With SNC, interleave over all NUMA nodes of the used cores (GNR SNC3 socket 0: `--interleave=0,1,2`);
+`-m 0` binds to one SNC domain and costs ~30% at 8k^3.
 
 Compare against the steady-state frequency: run the GEMM for a few minutes and use the `Measured freq` line.
 
