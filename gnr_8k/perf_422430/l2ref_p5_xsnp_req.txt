@@ -1,0 +1,30 @@
+# started on Mon Dec  7 16:25:29 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256    156,158,962,240      cycles                                                                  (71.35%)
+S0      256            294,054      mem_load_l3_hit_retired.xsnp_fwd                                        (71.38%)
+S0      256            106,414      mem_load_l3_hit_retired.xsnp_no_fwd                                        (71.43%)
+S0      256            236,112      mem_load_l3_hit_retired.xsnp_miss                                        (71.47%)
+S0      256          8,664,419      mem_load_l3_hit_retired.xsnp_none                                        (71.50%)
+S0      256         14,562,822      mem_load_retired.l2_miss                                                (57.15%)
+S0      256          6,455,689      mem_load_retired.l3_miss                                                (57.07%)
+S0      126          1,799,786      unc_cha_requests.reads_local                                          
+S0      126              4,122      unc_cha_requests.reads_remote                                         
+S0      126            855,373      unc_cha_requests.writes_local                                         
+S0      126            190,692      unc_cha_requests.writes_remote                                        
+S1      256     25,549,860,145      cycles                                                                  (71.34%)
+S1      256             85,745      mem_load_l3_hit_retired.xsnp_fwd                                        (71.39%)
+S1      256             26,696      mem_load_l3_hit_retired.xsnp_no_fwd                                        (71.43%)
+S1      256            178,103      mem_load_l3_hit_retired.xsnp_miss                                        (71.47%)
+S1      256         13,578,368      mem_load_l3_hit_retired.xsnp_none                                        (71.51%)
+S1      256         16,331,236      mem_load_retired.l2_miss                                                (57.14%)
+S1      256          3,890,198      mem_load_retired.l3_miss                                                (57.06%)
+S1      126            456,356      unc_cha_requests.reads_local                                          
+S1      126            100,046      unc_cha_requests.reads_remote                                         
+S1      126                918      unc_cha_requests.writes_local                                         
+S1      126            206,571      unc_cha_requests.writes_remote                                        
+
+       0.820277512 seconds time elapsed
+

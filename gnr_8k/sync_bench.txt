@@ -1,0 +1,19 @@
+## correctness 2048^3 kbf=4 KL=2 (check-norm must match sync=0)
+sync=0: 0.003554728788334782056679   
+sync=8: 0.003554728788334782056679   Experiment: barrier every 8 BRGEMMs per thread (8 barriers per K round, 32 per GEMM)
+sync=37: 0.003554728788334782056679   Experiment: barrier every 37 BRGEMMs per thread (1 barriers per K round, 4 per GEMM)
+sync,patch,rep,gflops,ghz
+0,gilbert,1,104205.8,2.054
+16,gilbert,1,57742.36,2.016
+32,gilbert,1,71427.2,2.023
+64,gilbert,1,79703.73,2.033
+128,gilbert,1,85354.4,2.036
+256,gilbert,1,91204.09,2.049
+1024,gilbert,1,97379.17,2.076
+0,gilbert,2,104290.4,2.049
+16,gilbert,2,57676.42,2.015
+32,gilbert,2,71212.72,2.023
+64,gilbert,2,80310.52,2.033
+128,gilbert,2,85551.19,2.038
+256,gilbert,2,89597.79,2.055
+1024,gilbert,2,96327.95,2.084

@@ -1,0 +1,26 @@
+# started on Mon Dec  7 16:24:35 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256  2,062,647,540,539        cycles                                                                
+S0        1           3,893.44 Joules power/energy-pkg/                                                     
+S0        1             644.89 Joules power/energy-ram/                                                     
+S0      128        128,573,453        cstate_core/c6-residency/                                             
+S0        1                  0        cstate_pkg/c6-residency/                                              
+S0      126     25,933,604,574        unc_cha_tor_inserts.ia_wbmtoi                                         
+S0      126                  0        unc_cha_tor_inserts.ia_itom                                           
+S0      126         25,556,225        unc_cha_tor_inserts.ia_rfo                                            
+S0      126      7,366,477,103        unc_cha_tor_inserts.ia_llcprefdata                                      
+S1      256      5,591,123,536        cycles                                                                
+S1        1             810.56 Joules power/energy-pkg/                                                     
+S1        1             411.66 Joules power/energy-ram/                                                     
+S1      128  1,959,688,878,814        cstate_core/c6-residency/                                             
+S1        1                  0        cstate_pkg/c6-residency/                                              
+S1      126          9,973,134        unc_cha_tor_inserts.ia_wbmtoi                                         
+S1      126                  0        unc_cha_tor_inserts.ia_itom                                           
+S1      126            542,798        unc_cha_tor_inserts.ia_rfo                                            
+S1      126             19,258        unc_cha_tor_inserts.ia_llcprefdata                                      
+
+      11.913102650 seconds time elapsed
+

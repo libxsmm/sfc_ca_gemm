@@ -1,0 +1,18 @@
+Recreated from the console output. Correctness (128 threads interleaved, 1536x2048x3072, PF_C=1, round-major, C_SFC, A_MPANEL) and JIT dump.
+-- kbf=4 KL=1 FUSED_C_CVT=0   Check-norm 0.002961042899058346535013
+-- kbf=4 KL=1 FUSED_C_CVT=1   Check-norm 0.002961015059503513228989
+-- kbf=2 KL=2 FUSED_C_CVT=0   Check-norm 0.003114898015539012410269
+-- kbf=2 KL=2 FUSED_C_CVT=1   Check-norm 0.003114906644934241179701
+-- kbf=16 KL=1 FUSED_C_CVT=0  Check-norm 0.005101102269567187735833
+-- kbf=16 KL=1 FUSED_C_CVT=1  Check-norm 0.005101092321736846145475
+-- kbf=1 KL=1 FUSED_C_CVT=0   Check-norm 0.000028497414869875939365
+-- kbf=1 KL=1 FUSED_C_CVT=1   Check-norm 0.000028497414869875939365
+-- kbf=3 KL=1 FUSED_C_CVT=0   Check-norm 0.002637858172188898425725
+-- kbf=3 KL=1 FUSED_C_CVT=1   Check-norm 0.002637873428421195435428
+-- kbf=8 KL=2 FUSED_C_CVT=0   Check-norm 0.004276517264105931213913
+-- kbf=8 KL=2 FUSED_C_CVT=1   Check-norm 0.004276513744299468428034
+JIT (512^3, 32x32x32 BRGEMM, instruction counts):
+== fc0 uh1  beta=1: tdpbf16ps 16 tilezero 0 tileload 20 tilestore 8 vaddps 0   vcvtne2ps2bf16 64
+== fc1 uh1  beta=1: tdpbf16ps 16 tilezero 4 tileload 16 tilestore 8 vaddps 128 vcvtne2ps2bf16 64
+== fc0 uh16 beta=0: tdpbf16ps 136 tilezero 4 tileload 136 tilestore 8 vaddps 0 vcvtne2ps2bf16 64
+== fc1 uh16 beta=0: identical (the fused path only applies to beta=1)

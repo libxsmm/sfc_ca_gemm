@@ -1,0 +1,8 @@
+### SNC0 4096^3 KL=1 kbf=8 (brcount 16), F/c x2
+sA1 sB1 m1 n1 (old default)         518.4  519.6
+sA1 sB0 m1 n1                       537.2  536.9
+sA0 sB1 m1 n1                       535.9  535.9
+sA0 sB0 m1 n1                       461.6  461.3
+sA1 sB0 m2 n1                       543.2  543.5
+sA0 sB1 m1 n2                       541.5  543.3
+sA0 sB1 m1 n4                       522.9  523.0

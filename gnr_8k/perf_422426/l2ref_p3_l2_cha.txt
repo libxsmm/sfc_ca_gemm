@@ -1,0 +1,32 @@
+# started on Mon Dec  7 16:21:28 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256    155,960,154,475      cycles                                                                  (62.41%)
+S0      256     71,385,118,412      l2_rqsts.references                                                     (62.44%)
+S0      256        141,768,311      l2_rqsts.miss                                                           (62.47%)
+S0      256      3,617,788,567      l2_rqsts.all_hwpf                                                       (62.52%)
+S0      256         30,540,738      l2_rqsts.hwpf_miss                                                      (62.59%)
+S0      256        141,257,306      l2_lines_in.all                                                         (50.06%)
+S0      256        472,718,070      l2_lines_out.non_silent                                                 (50.00%)
+S0      256        382,118,413      l2_lines_out.useless_hwpf                                               (49.93%)
+S0      126            183,619      unc_cha_tor_inserts.ia_miss_drd_local                                      
+S0      126            172,592      unc_cha_tor_inserts.ia_miss_drd_remote                                      
+S0      126            149,605      unc_cha_tor_inserts.ia_miss_drd_pref_local                                      
+S0      126             82,046      unc_cha_tor_inserts.ia_miss_drd_pref_remote                                      
+S1      256     25,232,733,699      cycles                                                                  (62.43%)
+S1      256        308,664,834      l2_rqsts.references                                                     (62.49%)
+S1      256        271,545,591      l2_rqsts.miss                                                           (62.52%)
+S1      256         49,878,483      l2_rqsts.all_hwpf                                                       (62.53%)
+S1      256         47,754,381      l2_rqsts.hwpf_miss                                                      (62.57%)
+S1      256        266,514,700      l2_lines_in.all                                                         (50.00%)
+S1      256        952,756,578      l2_lines_out.non_silent                                                 (49.96%)
+S1      256        835,235,132      l2_lines_out.useless_hwpf                                               (49.93%)
+S1      126            189,827      unc_cha_tor_inserts.ia_miss_drd_local                                      
+S1      126            186,433      unc_cha_tor_inserts.ia_miss_drd_remote                                      
+S1      126             38,135      unc_cha_tor_inserts.ia_miss_drd_pref_local                                      
+S1      126             36,398      unc_cha_tor_inserts.ia_miss_drd_pref_remote                                      
+
+       0.821108319 seconds time elapsed
+

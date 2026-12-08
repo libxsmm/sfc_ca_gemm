@@ -1,0 +1,10 @@
+no_turbo=0
+old (PF_C=1, no fuse, m1)             115.9 TFLOPS  @2.065 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+old (PF_C=1, no fuse, m1)             115.9 TFLOPS  @2.064 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+old (PF_C=1, no fuse, m1)             115.8 TFLOPS  @2.068 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+best (PF_C=0, fused, m2, bind)        125.9 TFLOPS  @2.094 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+best (PF_C=0, fused, m2, bind)        126.3 TFLOPS  @2.093 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+best (PF_C=0, fused, m2, bind)        125.6 TFLOPS  @2.096 GHz     0.0 F/c  of of peak at measured freq  ( of peak at nominal)
+### JIT dump: same BRGEMM (32x32x32, brcount 16, beta=1), FUSED_C_CVT=1 SPAN=8
+objdump: 'jitdump/fused_span8/*br3*b1*.mxm': No such file
+jitdump/fused_span8/*br3*b1*.mxm

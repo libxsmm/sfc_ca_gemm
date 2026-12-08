@@ -1,0 +1,36 @@
+== K=8192 kbf=5 SKIP_REDUCTION=0 rep 1
+Autocalculated 14 layers with total size 5.2 GB
+Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+Time is 133.45 ms (115346.6 GFLOPS)
+Measured freq 1.986 GHz -> 461.0 FLOPs/cycle/core -> 45.02% of peak at measured freq
+== K=8192 kbf=5 SKIP_REDUCTION=0 rep 2
+Autocalculated 14 layers with total size 5.2 GB
+Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+Time is 133.33 ms (115448.2 GFLOPS)
+Measured freq 1.985 GHz -> 461.5 FLOPs/cycle/core -> 45.07% of peak at measured freq
+== K=8192 kbf=5 SKIP_REDUCTION=1 rep 1
+Autocalculated 14 layers with total size 5.2 GB
+Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+Time is 125.04 ms (123103.8 GFLOPS)
+Measured freq 1.987 GHz -> 491.7 FLOPs/cycle/core -> 48.02% of peak at measured freq
+== K=8192 kbf=5 SKIP_REDUCTION=1 rep 2
+Autocalculated 14 layers with total size 5.2 GB
+Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+Time is 125.25 ms (122894.6 GFLOPS)
+Measured freq 1.986 GHz -> 491.0 FLOPs/cycle/core -> 47.95% of peak at measured freq
+== K=12288 kbf=8 SKIP_REDUCTION=0 rep 1
+Autocalculated 10 layers with total size 5 GB
+Time is 131.09 ms (125811 GFLOPS)
+Measured freq 1.986 GHz -> 502.8 FLOPs/cycle/core -> 49.10% of peak at measured freq
+== K=12288 kbf=8 SKIP_REDUCTION=0 rep 2
+Autocalculated 10 layers with total size 5 GB
+Time is 131.72 ms (125211.6 GFLOPS)
+Measured freq 1.986 GHz -> 500.3 FLOPs/cycle/core -> 48.86% of peak at measured freq
+== K=12288 kbf=8 SKIP_REDUCTION=1 rep 1
+Autocalculated 10 layers with total size 5 GB
+Time is 124.44 ms (132532.3 GFLOPS)
+Measured freq 1.988 GHz -> 529.0 FLOPs/cycle/core -> 51.66% of peak at measured freq
+== K=12288 kbf=8 SKIP_REDUCTION=1 rep 2
+Autocalculated 10 layers with total size 5 GB
+Time is 125.41 ms (131514.2 GFLOPS)
+Measured freq 1.987 GHz -> 525.4 FLOPs/cycle/core -> 51.31% of peak at measured freq

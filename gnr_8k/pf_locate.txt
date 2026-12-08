@@ -1,0 +1,24 @@
+##### csink
+csink no AB prefetch                     F/c 527.4 529.1 ->  1985 cyc/call | demand miss  7.43  HWPF miss  29.8  SWPF miss   0.0  L2 refs   1105  demand-stall cyc   438
+csink head 2 lines (T1)                  F/c 333.6 333.7 ->  3143 cyc/call | demand miss  6.82  HWPF miss  31.0  SWPF miss   0.1  L2 refs   1109  demand-stall cyc   602
+csink head 8 lines (T1)                  F/c 328.7 329.0 ->  3189 cyc/call | demand miss  6.22  HWPF miss  31.0  SWPF miss   0.5  L2 refs   1114  demand-stall cyc   587
+csink head 32 lines = 1st K-block (T1)   F/c 304.6 308.1 ->  3423 cyc/call | demand miss  5.68  HWPF miss  31.3  SWPF miss   0.8  L2 refs   1140  demand-stall cyc   605
+csink 1st line of each 4KB page (T1)     F/c 269.9 269.1 ->  3891 cyc/call | demand miss  4.66  HWPF miss  32.7  SWPF miss   0.6  L2 refs   1116  demand-stall cyc   703
+csink 2 lines of each 4KB page (T1)      F/c 267.1 268.7 ->  3914 cyc/call | demand miss  3.53  HWPF miss  33.2  SWPF miss   1.1  L2 refs   1125  demand-stall cyc   684
+csink every 16th line (T1)               F/c 144.0 144.0 ->  7282 cyc/call | demand miss  5.56  HWPF miss  30.1  SWPF miss   2.0  L2 refs   1141  demand-stall cyc   638
+csink every 4th line (T1)                F/c 171.8 172.6 ->  6089 cyc/call | demand miss  3.78  HWPF miss  28.4  SWPF miss   5.3  L2 refs   1222  demand-stall cyc   604
+csink whole new panel (T1)               F/c 248.2 247.4 ->  4232 cyc/call | demand miss  0.53  HWPF miss  34.0  SWPF miss   3.4  L2 refs   1589  demand-stall cyc   216
+csink head 32 lines, both panels (T1)    F/c 248.3 247.3 ->  4232 cyc/call | demand miss  6.34  HWPF miss  31.0  SWPF miss   0.7  L2 refs   1179  demand-stall cyc   696
+csink head 8 lines, 2 tasks ahead (T1)   F/c 267.3 268.5 ->  3914 cyc/call | demand miss  5.99  HWPF miss  31.3  SWPF miss   0.5  L2 refs   1119  demand-stall cyc   705
+##### real
+real no AB prefetch                      F/c 502.3 501.7 ->  2089 cyc/call | demand miss  8.38  HWPF miss  65.2  SWPF miss   1.7  L2 refs   1206  demand-stall cyc   369
+real head 2 lines (T1)                   F/c 331.0 331.0 ->  3168 cyc/call | demand miss  7.71  HWPF miss  62.0  SWPF miss   7.8  L2 refs   1214  demand-stall cyc   413
+real head 8 lines (T1)                   F/c 329.7 329.5 ->  3181 cyc/call | demand miss  7.38  HWPF miss  62.2  SWPF miss   7.9  L2 refs   1219  demand-stall cyc   420
+real head 32 lines = 1st K-block (T1)    F/c 321.6 321.5 ->  3261 cyc/call | demand miss  7.08  HWPF miss  62.4  SWPF miss   8.0  L2 refs   1246  demand-stall cyc   394
+real 1st line of each 4KB page (T1)      F/c 281.0 282.0 ->  3725 cyc/call | demand miss  5.65  HWPF miss  63.8  SWPF miss   8.3  L2 refs   1223  demand-stall cyc   454
+real 2 lines of each 4KB page (T1)       F/c 281.2 281.2 ->  3729 cyc/call | demand miss  4.25  HWPF miss  64.5  SWPF miss   9.0  L2 refs   1232  demand-stall cyc   431
+real every 16th line (T1)                F/c 142.5 142.6 ->  7356 cyc/call | demand miss  7.13  HWPF miss  60.5  SWPF miss  10.2  L2 refs   1249  demand-stall cyc   701
+real every 4th line (T1)                 F/c 174.4 174.4 ->  6012 cyc/call | demand miss  4.79  HWPF miss  58.2  SWPF miss  14.5  L2 refs   1330  demand-stall cyc   498
+real whole new panel (T1)                F/c 264.6 263.8 ->  3969 cyc/call | demand miss  0.79  HWPF miss  64.7  SWPF miss  12.5  L2 refs   1696  demand-stall cyc   124
+real head 32 lines, both panels (T1)     F/c 253.8 254.0 ->  4130 cyc/call | demand miss  7.54  HWPF miss  62.2  SWPF miss   8.2  L2 refs   1286  demand-stall cyc   471
+real head 8 lines, 2 tasks ahead (T1)    F/c 278.2 278.5 ->  3767 cyc/call | demand miss  6.98  HWPF miss  62.5  SWPF miss   8.2  L2 refs   1226  demand-stall cyc   444

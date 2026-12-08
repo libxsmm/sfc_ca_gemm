@@ -1,0 +1,13 @@
+real                   KL=2  1layer  480.3  14layers  421.0   [SFC_CA_GEMM_PF_C=1]
+real_noPFC             KL=2  1layer  485.0  14layers  425.8   [SFC_CA_GEMM_PF_C=0]
+beta0_noPFC            KL=2  1layer  523.5  14layers  434.0   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_FORCE_BETA0=1]
+c_sink                 KL=2  1layer  552.2  14layers  411.8   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_EXP_C_SINK=1]
+ab_sink                KL=2  1layer  581.2  14layers  553.0   [SFC_CA_GEMM_PF_C=1 SFC_CA_GEMM_EXP_AB_SINK=1]
+c_and_ab_sink          KL=2  1layer  620.5  14layers  483.1   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_EXP_C_SINK=1 SFC_CA_GEMM_EXP_AB_SINK=1]
+real                   KL=1  1layer  491.2  14layers  354.8   [SFC_CA_GEMM_PF_C=1]
+real_noPFC             KL=1  1layer  492.5  14layers  345.5   [SFC_CA_GEMM_PF_C=0]
+beta0_noPFC            KL=1  1layer  518.8  14layers  327.2   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_FORCE_BETA0=1]
+c_sink                 KL=1  1layer  512.1  14layers  307.5   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_EXP_C_SINK=1]
+ab_sink                KL=1  1layer  589.0  14layers  585.6   [SFC_CA_GEMM_PF_C=1 SFC_CA_GEMM_EXP_AB_SINK=1]
+c_and_ab_sink          KL=1  1layer  598.8  14layers  585.2   [SFC_CA_GEMM_PF_C=0 SFC_CA_GEMM_EXP_C_SINK=1 SFC_CA_GEMM_EXP_AB_SINK=1]
+L2-resident ref: avg 631.6  

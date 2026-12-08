@@ -1,0 +1,12 @@
+### microbench (whole run incl. short init)
+MB A+B in L1 (brcount 10, no streaming)      avg outstanding L1D misses   0.4 | cycles: >=1 pending 18.3%  FB full  0.2%  L2 stall  0.1%  stall-on-L1D-miss 14.2%  AMX busy 71.6% | L1D repl/kcyc  53.4
+MB A/B in L2, C hot, beta=0 (68% ref)        avg outstanding L1D misses   5.7 | cycles: >=1 pending 82.8%  FB full 20.8%  L2 stall  7.5%  stall-on-L1D-miss 70.4%  AMX busy 61.1% | L1D repl/kcyc   6.9
+MB + 16 rounds zero+beta=1                   avg outstanding L1D misses   5.3 | cycles: >=1 pending 78.1%  FB full 19.5%  L2 stall  7.0%  stall-on-L1D-miss 67.7%  AMX busy 56.6% | L1D repl/kcyc   6.6
+MB A/B 43 LLC fills/call, beta=0             avg outstanding L1D misses   6.4 | cycles: >=1 pending 82.4%  FB full 27.1%  L2 stall  6.7%  stall-on-L1D-miss 71.8%  AMX busy 53.5% | L1D repl/kcyc   6.1
+### GEMM ladder (timed loop only)
+G0 A/B sink, C sink, beta=0                  avg outstanding L1D misses   5.8 | cycles: >=1 pending 72.5%  FB full 15.0%  L2 stall  5.3%  stall-on-L1D-miss 62.6%  AMX busy 57.5% | L1D repl/kcyc   0.5
+G1 A/B sink, C sink, beta=1                  avg outstanding L1D misses   5.5 | cycles: >=1 pending 70.2%  FB full 14.4%  L2 stall  5.0%  stall-on-L1D-miss 60.5%  AMX busy 54.7% | L1D repl/kcyc   0.6
+G2 A/B sink, real C                          avg outstanding L1D misses   5.3 | cycles: >=1 pending 71.2%  FB full 20.3%  L2 stall  5.1%  stall-on-L1D-miss 58.5%  AMX busy 51.0% | L1D repl/kcyc  16.7
+G3 real A/B, C sink, beta=1                  avg outstanding L1D misses   6.2 | cycles: >=1 pending 73.5%  FB full 23.3%  L2 stall  6.4%  stall-on-L1D-miss 65.1%  AMX busy 45.4% | L1D repl/kcyc   1.3
+G5 real                                      avg outstanding L1D misses   6.2 | cycles: >=1 pending 74.1%  FB full 28.9%  L2 stall  7.4%  stall-on-L1D-miss 62.7%  AMX busy 44.6% | L1D repl/kcyc  15.3
+G5 real + whole-panel SW prefetch            avg outstanding L1D misses   3.0 | cycles: >=1 pending 39.2%  FB full 18.1%  L2 stall  4.6%  stall-on-L1D-miss 32.8%  AMX busy 27.9% | L1D repl/kcyc  11.9

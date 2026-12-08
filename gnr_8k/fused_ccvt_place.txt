@@ -1,0 +1,46 @@
+turbo and deep C-states off (core 1.99 GHz), fused_ccvt_place.sh; F/c x3, avg, cyc/call (1024 = peak)
+##### SNC0 best sB0 PF_C=0 m2
+  off               546.2 544.0 548.4  avg 546.2  cyc/call 1920
+  default 0..14     559.0 560.6 560.6  avg 560.1  cyc/call 1872
+  start0 span1      531.4 529.4 529.2  avg 530.0  cyc/call 1978
+  start0 span4      554.3 553.5 553.2  avg 553.7  cyc/call 1894
+  start0 span8      563.9 563.7 563.0  avg 563.5  cyc/call 1861
+  start4 span8      548.7 550.6 550.6  avg 550.0  cyc/call 1907
+  start8 span7      552.0 554.2 553.9  avg 553.4  cyc/call 1895
+  start12 span3     552.0 551.1 552.8  avg 552.0  cyc/call 1900
+##### SNC0 sB0 PF_C=1 m2
+  off               avg 539.2  cyc/call 1945
+  default 0..14     avg 538.6  cyc/call 1947
+  start0 span1      avg 521.2  cyc/call 2012
+  start0 span4      avg 536.9  cyc/call 1953
+  start0 span8      avg 539.4  cyc/call 1944
+  start4 span8      avg 539.7  cyc/call 1943
+  start8 span7      avg 538.6  cyc/call 1947
+  start12 span3     avg 536.8  cyc/call 1953
+##### SNC0 G5 sB1 PF_C=1 m1
+  off               avg 501.5  cyc/call 2091
+  default 0..14     avg 489.1  cyc/call 2144
+  start0 span1      avg 476.2  cyc/call 2202
+  start0 span4      avg 488.6  cyc/call 2146
+  start0 span8      avg 489.5  cyc/call 2142
+  start4 span8      avg 488.6  cyc/call 2146
+  start8 span7      avg 487.5  cyc/call 2151
+  start12 span3     avg 485.8  cyc/call 2158
+##### FULL KL2 kbf8 sB0 PF_C=0 (128 thr, interleave 0,1,2)
+  off               430.5 436.7 438.2  avg 435.1  cyc/call 2410
+  default 0..14     442.8 438.2 442.3  avg 441.1  cyc/call 2377
+  start0 span1      avg 431.6
+  start0 span4      431.5 443.9 439.6  avg 438.3
+  start0 span8      437.0 442.6 428.4  avg 436.0
+  start4 span8      avg 429.8
+  start8 span7      avg 434.1
+  start12 span3     avg 434.6
+##### FULL KL2 kbf8 sB0 PF_C=1
+  off               avg 430.5  cyc/call 2436
+  default 0..14     avg 425.0
+  start0 span1      avg 419.7
+  start0 span4      avg 425.5
+  start0 span8      avg 426.6
+  start4 span8      avg 425.2
+  start8 span7      avg 427.5
+  start12 span3     avg 423.2

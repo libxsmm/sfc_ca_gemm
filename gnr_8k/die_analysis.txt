@@ -1,0 +1,18 @@
+no_turbo=1
+##### Microbenchmark replicas (same BRGEMM, brcount 16; 1 call = 1,048,576 FLOP = 1024 cycles at peak)
+MB   M0 A/B in L2, C hot, beta=0              F/c  698.7  698.9  699.3 @1.988 cyc/call   1500
+MB   M1 + 16 K rounds zero+beta=1 (C hot)     F/c  640.2  636.9  640.5 @1.989 cyc/call   1640
+MB   M2 + C round trip, 1536 tiles (3 MB)/thread F/c  611.4  612.2  611.9 @1.988 cyc/call   1714
+MB   M3 A/B 43 fills/call (LLC, shared), C hot, beta=0 F/c  610.0  611.3  612.1 @1.991 cyc/call   1716
+##### GEMM ablation ladder (C sink = thread-private hot C tile; A/B sink = panel 0 of each K round)
+GEMM G0 A/B sink, C sink, beta=0              F/c  702.2  689.2  702.8 @1.989 (perf run  660.3) cyc/call   1502 | instr/call    553  AMXbusy 65.3%  L2refs   1024  L2in   0.9 (LLC   0.8 DRAM   0.1)  dirty-out   0.1  offcore-busy  5.0%  LLCvict   0.0  DRAM rd   0.5 wr   0.5 GB/s
+GEMM G1 A/B sink, C sink, beta=1              F/c  656.2  647.9  656.0 @1.989 (perf run  622.6) cyc/call   1605 | instr/call    809  AMXbusy 59.7%  L2refs   1024  L2in   0.9 (LLC   0.8 DRAM   0.2)  dirty-out   0.1  offcore-busy  4.6%  LLCvict   0.0  DRAM rd   0.5 wr   0.5 GB/s
+GEMM G2 A/B sink, real C                      F/c  584.9  584.8  566.3 @1.989 (perf run  558.1) cyc/call   1812 | instr/call    925  AMXbusy 54.9%  L2refs   1113  L2in  33.1 (LLC  30.5 DRAM   2.6)  dirty-out  31.9  offcore-busy 33.5%  LLCvict   2.4  DRAM rd  10.0 wr   9.4 GB/s
+GEMM G3 real A/B, C sink, beta=1              F/c  527.1  528.4  530.9 @1.992 (perf run  507.8) cyc/call   1983 | instr/call    801  AMXbusy 49.8%  L2refs   1103  L2in  36.7 (LLC  32.3 DRAM   4.4)  dirty-out   0.5  offcore-busy 23.3%  LLCvict   4.0  DRAM rd  12.5 wr   0.4 GB/s
+GEMM G4 real A/B, C sink, beta=0              F/c  558.8  555.5  556.2 @1.992 (perf run  535.2) cyc/call   1883 | instr/call    534  AMXbusy 52.4%  L2refs   1103  L2in  36.7 (LLC  32.3 DRAM   4.4)  dirty-out   0.5  offcore-busy 24.6%  LLCvict   4.0  DRAM rd  13.2 wr   0.4 GB/s
+GEMM G5 real (A/B real, C real, PF_C)         F/c  501.7  502.8  502.1 @1.992 (perf run  470.7) cyc/call   2088 | instr/call    973  AMXbusy 47.3%  L2refs   1207  L2in  74.8 (LLC  63.8 DRAM  11.1)  dirty-out  32.6  offcore-busy 38.9%  LLCvict  10.7  DRAM rd  33.8 wr  22.4 GB/s
+GEMM G6 real, no PF_C                         F/c  510.0  509.4  509.8 @1.992 (perf run  490.2) cyc/call   2057 | instr/call    799  AMXbusy 47.9%  L2refs   1193  L2in  73.8 (LLC  61.3 DRAM  12.4)  dirty-out  32.6  offcore-busy 39.2%  LLCvict  10.7  DRAM rd  34.7 wr  23.0 GB/s
+GEMM G7 real, streamB=0                       F/c  525.3  525.9  525.8 @1.992 (perf run  505.9) cyc/call   1995 | instr/call    907  AMXbusy 49.4%  L2refs    940  L2in  75.7 (LLC  65.0 DRAM  10.8)  dirty-out  32.7  offcore-busy 39.8%  LLCvict  10.4  DRAM rd  34.5 wr  22.6 GB/s
+##### Per-thread layer timing (imbalance)
+G0: Avg layer [ms]: last thread started 0.005 | threads done: first 18.540 median 18.601 last 18.717 | layer end 18.721
+G5: Avg layer [ms]: last thread started 0.005 | threads done: first 25.612 median 25.898 last 26.113 | layer end 26.115

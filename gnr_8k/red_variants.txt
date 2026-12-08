@@ -1,0 +1,21 @@
+no_turbo=1
+### correctness 2048x2048xK, Check-norm
+default (separate parallel for)    KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+locks                              KL3:0.0049825 KL2:0.0038656 KL4:0.0051113 KL5:0.0050183
+vec (in-region AVX-512)            KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+owner grain 1                      KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+owner grain 2                      KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+owner grain 32                     KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+fine (in-loop, last finisher)      KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+tree grain 2                       KL3:0.0040426 KL2:0.0035552 KL4:0.0040021 KL5:0.0040708
+no reduction (C incomplete)        KL3:0.0036937 KL2:0.0035552 KL4:0.0034560 KL5:0.0032311
+### 8192^3 KL=3 kbf=5 m2, 14 layers, F/c (of 1024) and ms/iteration
+default (separate parallel for)       0.0/133.62ms   0.0/133.44ms   0.0/135.94ms
+locks                                 0.0/272.76ms   0.0/263.38ms   0.0/267.77ms
+vec (in-region AVX-512)               0.0/133.01ms   0.0/133.37ms   0.0/133.06ms
+owner grain 1                         0.0/136.54ms   0.0/136.26ms   0.0/136.32ms
+owner grain 2                         0.0/133.36ms   0.0/136.67ms   0.0/133.63ms
+owner grain 32                        0.0/131.25ms   0.0/131.88ms   0.0/131.90ms
+fine (in-loop, last finisher)         0.0/133.69ms   0.0/133.29ms   0.0/133.25ms
+tree grain 2                          0.0/137.88ms   0.0/138.09ms   0.0/137.95ms
+no reduction (C incomplete)           0.0/125.44ms   0.0/125.62ms   0.0/128.27ms

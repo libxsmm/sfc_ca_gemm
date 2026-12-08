@@ -1,0 +1,22 @@
+### FUSED_C_CVT=0
+even  3072 KL3 kbf4                          Check-norm 0.003471357670006872467305  
+uneven 3072 KL5 kbf3                         Check-norm 0.003232943542155813573813  Uneven K split: 96 K blocks over 5 layer(s) x 3 rounds, brcounts 6 7 (one BRGEMM per brcount)
+uneven 3072 KL1 kbf5                         Check-norm 0.003239625793394595998365  Uneven K split: 96 K blocks over 1 layer(s) x 5 rounds, brcounts 19 20 (one BRGEMM per brcount)
+uneven 3072 KL2 kbf7                         Check-norm 0.004127844461879219203904  Uneven K split: 96 K blocks over 2 layer(s) x 7 rounds, brcounts 6 7 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf8                         Check-norm 0.004257244231954631155657  Uneven K split: 256 K blocks over 3 layer(s) x 8 rounds, brcounts 10 11 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5                         Check-norm 0.003693703408601012837253  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 no round-major          Check-norm 0.003693703408601012837253  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 bind                    Check-norm 0.003693703408601012837253  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 locks                   Check-norm 0.004980656824028277876448  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 C_GROUP 256             Check-norm 0.003693703408601012837253  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+### FUSED_C_CVT=1
+even  3072 KL3 kbf4                          Check-norm 0.003471338804528885813722  
+uneven 3072 KL5 kbf3                         Check-norm 0.003232969632757534336753  Uneven K split: 96 K blocks over 5 layer(s) x 3 rounds, brcounts 6 7 (one BRGEMM per brcount)
+uneven 3072 KL1 kbf5                         Check-norm 0.003239629244065729812146  Uneven K split: 96 K blocks over 1 layer(s) x 5 rounds, brcounts 19 20 (one BRGEMM per brcount)
+uneven 3072 KL2 kbf7                         Check-norm 0.004127818602013893709013  Uneven K split: 96 K blocks over 2 layer(s) x 7 rounds, brcounts 6 7 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf8                         Check-norm 0.004257258810450542489690  Uneven K split: 256 K blocks over 3 layer(s) x 8 rounds, brcounts 10 11 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5                         Check-norm 0.003693713723311077643668  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 no round-major          Check-norm 0.003693713723311077643668  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 bind                    Check-norm 0.003693713723311077643668  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 locks                   Check-norm 0.004980078616070591004950  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+uneven 8192 KL3 kbf5 C_GROUP 256             Check-norm 0.003693713723311077643668  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)

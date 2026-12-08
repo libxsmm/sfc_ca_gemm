@@ -1,0 +1,152 @@
+Run at Mon Dec  7 03:43:07 PM PST 2026
+0c9100e SFC-ordered C layout (SFC_CA_GEMM_C_SFC=1)
+#### Correctness 2k^3 (C_SFC=1): KL=1/2, with/without C grouping, both reductions
+-- kbf=4 KL=1 C_GROUP=0 LAYERED=0 red=default
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002971491232530531004241
+-- kbf=4 KL=1 C_GROUP=0 LAYERED=0 red=locks
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002971491232530531004241
+-- kbf=4 KL=1 C_GROUP=256 LAYERED=0 red=default
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002971491232530531004241
+-- kbf=4 KL=1 C_GROUP=256 LAYERED=0 red=locks
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002971491232530531004241
+-- kbf=2 KL=2 C_GROUP=0 LAYERED=0 red=default
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.003119569096837205342959
+-- kbf=2 KL=2 C_GROUP=0 LAYERED=0 red=locks
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002972126056127295801179
+-- kbf=2 KL=2 C_GROUP=256 LAYERED=1 red=default
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.003119569096837205342959
+-- kbf=2 KL=2 C_GROUP=256 LAYERED=1 red=locks
+Experiment: C tiles stored contiguously in SFC order
+Check-norm    : 0.002974274315377109251940
+#### C_SFC off/on, paired
+=== paper KL=4 kbf=1 RM=0 PF_C=0 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 98598.34 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.133 GHz -> 361.2 FLOPs/cycle/core -> 35.27% of peak at measured freq
+=== paper KL=4 kbf=1 RM=0 PF_C=0 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 101247.9 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.108 GHz -> 375.2 FLOPs/cycle/core -> 36.64% of peak at measured freq
+=== paper_rm KL=4 kbf=1 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 98790.89 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.149 GHz -> 359.2 FLOPs/cycle/core -> 35.08% of peak at measured freq
+=== paper_rm KL=4 kbf=1 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 99736.55 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.123 GHz -> 367.0 FLOPs/cycle/core -> 35.84% of peak at measured freq
+=== kl4 KL=4 kbf=2 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 98040.32 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.116 GHz -> 362.0 FLOPs/cycle/core -> 35.35% of peak at measured freq
+=== kl4 KL=4 kbf=2 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 98054.97 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.104 GHz -> 364.1 FLOPs/cycle/core -> 35.56% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 97847.22 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.099 GHz -> 364.3 FLOPs/cycle/core -> 35.57% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 99870.45 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.088 GHz -> 373.7 FLOPs/cycle/core -> 36.50% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 97750.81 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.064 GHz -> 370.0 FLOPs/cycle/core -> 36.13% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 99934.77 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.058 GHz -> 379.4 FLOPs/cycle/core -> 37.06% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 100243.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.064 GHz -> 379.4 FLOPs/cycle/core -> 37.05% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 102070.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.059 GHz -> 387.3 FLOPs/cycle/core -> 37.82% of peak at measured freq
+=== kl2 KL=2 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 82243.33 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.060 GHz -> 311.9 FLOPs/cycle/core -> 30.45% of peak at measured freq
+=== kl2 KL=2 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 86031.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.060 GHz -> 326.2 FLOPs/cycle/core -> 31.86% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 87655.45 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.021 GHz -> 338.9 FLOPs/cycle/core -> 33.09% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 89677.02 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.026 GHz -> 345.8 FLOPs/cycle/core -> 33.77% of peak at measured freq
+=== kl1 KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 87750.11 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.022 GHz -> 339.1 FLOPs/cycle/core -> 33.12% of peak at measured freq
+=== kl1 KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 89026.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.040 GHz -> 340.9 FLOPs/cycle/core -> 33.29% of peak at measured freq
+#### C_SFC + C grouping
+=== cg_kl1 KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0 C_SFC=0
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 57739.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.082 GHz -> 216.6 FLOPs/cycle/core -> 21.16% of peak at measured freq
+=== cg_kl2 KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1 C_SFC=0
+C grouping: all 4 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 78144.75 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.090 GHz -> 292.1 FLOPs/cycle/core -> 28.52% of peak at measured freq
+=== cg_kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1 C_SFC=0
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 72570.55 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.080 GHz -> 272.5 FLOPs/cycle/core -> 26.62% of peak at measured freq
+=== cg_kl1 KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 57483.84 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.089 GHz -> 215.0 FLOPs/cycle/core -> 20.99% of peak at measured freq
+=== cg_kl2 KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+C grouping: all 4 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 77966.62 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.084 GHz -> 292.2 FLOPs/cycle/core -> 28.54% of peak at measured freq
+=== cg_kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 73213.81 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.080 GHz -> 274.9 FLOPs/cycle/core -> 26.85% of peak at measured freq
+#### Repeat best two of each C_SFC setting (noise check)
+=== rep_kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 100565.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.059 GHz -> 381.6 FLOPs/cycle/core -> 37.26% of peak at measured freq
+=== rep_paper KL=4 kbf=1 RM=0 PF_C=0 C_GROUP=0 LAYERED=0 C_SFC=0
+MEASURE 99234.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.122 GHz -> 365.4 FLOPs/cycle/core -> 35.68% of peak at measured freq
+=== rep_kl2 KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 102486.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.053 GHz -> 390.0 FLOPs/cycle/core -> 38.09% of peak at measured freq
+=== rep_paper KL=4 kbf=1 RM=0 PF_C=0 C_GROUP=0 LAYERED=0 C_SFC=1
+Experiment: C tiles stored contiguously in SFC order
+MEASURE 99158.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.117 GHz -> 365.9 FLOPs/cycle/core -> 35.73% of peak at measured freq
+#### Top 15 by GFLOPS
+tag        KL  kbf  rm  pf_c  c_group  layered  c_sfc  gflops    ghz    pct_meas
+rep_kl2    2   8    1   1     0        0        1      102486.8  2.053  38.09
+kl2        2   8    1   1     0        0        1      102070.6  2.059  37.82
+paper      4   1    0   0     0        0        1      101247.9  2.108  36.64
+rep_kl2    2   8    1   1     0        0        0      100565.8  2.059  37.26
+kl2        2   8    1   1     0        0        0      100243.5  2.064  37.05
+kl2        2   4    1   1     0        0        1      99934.77  2.058  37.06
+kl4        4   4    1   1     0        0        1      99870.45  2.088  36.50
+paper_rm   4   1    1   1     0        0        1      99736.55  2.123  35.84
+rep_paper  4   1    0   0     0        0        0      99234.74  2.122  35.68
+rep_paper  4   1    0   0     0        0        1      99158.6   2.117  35.73
+paper_rm   4   1    1   1     0        0        0      98790.89  2.149  35.08
+paper      4   1    0   0     0        0        0      98598.34  2.133  35.27
+kl4        4   2    1   1     0        0        1      98054.97  2.104  35.56
+kl4        4   2    1   1     0        0        0      98040.32  2.116  35.35
+kl4        4   4    1   1     0        0        0      97847.22  2.099  35.57
+Done at Mon Dec  7 03:46:41 PM PST 2026

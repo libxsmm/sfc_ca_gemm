@@ -1,0 +1,21 @@
+### F/c of 1024; counters per BRGEMM call (brcount 16); DRAM GB/s on socket 0 (only node 0 used)
+4k KL1 kbf8                    layers=1   F/c  536.3 (perf  514.4) @1.991 | per call: L2in  94.6 (LLC  94.3 DRAM   0.3) dirtyout  30.0 LLCvict   0.0 | DRAM rd   0.7 wr   0.4 GB/s
+4k KL1 kbf8                    layers=54  F/c  463.4 (perf  451.1) @1.991 | per call: L2in  95.7 (LLC  83.6 DRAM  12.1) dirtyout  30.9 LLCvict  12.6 | DRAM rd  34.5 wr  13.2 GB/s
+4k KL2 kbf4                    layers=1   F/c  527.4 (perf  508.2) @1.991 | per call: L2in  91.0 (LLC  90.3 DRAM   0.7) dirtyout  38.7 LLCvict   0.4 | DRAM rd   4.2 wr   0.8 GB/s
+4k KL2 kbf4                    layers=54  F/c  465.7 (perf  452.4) @1.991 | per call: L2in  91.0 (LLC  77.3 DRAM  13.8) dirtyout  39.1 LLCvict  14.9 | DRAM rd  41.6 wr  19.7 GB/s
+4k KL2 kbf4 no-red             layers=54  F/c  481.1 (perf  468.3) @1.990 | per call: L2in  83.7 (LLC  71.0 DRAM  12.7) dirtyout  32.7 LLCvict  14.3 | DRAM rd  41.1 wr  18.2 GB/s
+8k KL1 kbf16                   layers=1   F/c  534.9 (perf  487.1) @1.993 | per call: L2in  76.2 (LLC  67.6 DRAM   8.7) dirtyout  32.8 LLCvict   7.6 | DRAM rd  23.3 wr  11.5 GB/s
+8k KL1 kbf16                   layers=14  F/c  525.3 (perf  502.4) @1.991 | per call: L2in  75.8 (LLC  64.9 DRAM  10.9) dirtyout  32.8 LLCvict  10.5 | DRAM rd  34.4 wr  22.5 GB/s
+8k KL2 kbf8                    layers=1   F/c  472.7 (perf  432.0) @1.992 | per call: L2in  76.0 (LLC  55.9 DRAM  20.1) dirtyout  37.1 LLCvict  16.0 | DRAM rd  74.1 wr  58.5 GB/s
+8k KL2 kbf8                    layers=14  F/c  463.3 (perf  444.2) @1.991 | per call: L2in  75.7 (LLC  54.8 DRAM  20.9) dirtyout  37.0 LLCvict  16.4 | DRAM rd  77.7 wr  62.4 GB/s
+8k KL2 kbf8 no-red             layers=14  F/c  485.1 (perf  462.9) @1.991 | per call: L2in  71.6 (LLC  52.9 DRAM  18.7) dirtyout  33.0 LLCvict  15.2 | DRAM rd  76.3 wr  63.5 GB/s
+### per-thread layer timing (imbalance / barrier wait)
+-- 4096^3 KL=1 kbf=8
+Measured freq 1.991 GHz -> 462.6 FLOPs/cycle/core -> 45.18% of peak at measured freq
+Avg layer [ms]: last thread started 0.005 | threads done: first 3.400 median 3.482 last 3.551 | layer end 3.553
+-- 4096^3 KL=2 kbf=4
+Measured freq 1.990 GHz -> 465.1 FLOPs/cycle/core -> 45.42% of peak at measured freq
+Avg layer [ms]: last thread started 0.004 | threads done: first 3.214 median 3.322 last 3.662 | layer end 3.793
+-- 8192^3 KL=2 kbf=8
+Measured freq 1.988 GHz -> 462.6 FLOPs/cycle/core -> 45.18% of peak at measured freq
+Avg layer [ms]: last thread started 0.004 | threads done: first 25.542 median 26.302 last 27.087 | layer end 28.410

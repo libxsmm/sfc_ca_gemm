@@ -1,0 +1,7 @@
+### full socket 8192^3, all layers, F/c of 1024 (no perf); counters per BRGEMM call (brcount 16)
+KL1 kbf16              F/c  382.1 | per call: L2in  87.5 = own-SNC LLC  26.7 + other-SNC LLC  53.4 (hitm  19.0 fwd  34.4) + DRAM   7.3 | dirtyout  31.8 | DRAM rd  46.2 wr  19.1 GB/s
+KL2 kbf8               F/c  432.4 | per call: L2in  80.8 = own-SNC LLC  24.6 + other-SNC LLC  49.0 (hitm  21.3 fwd  27.8) + DRAM   7.4 | dirtyout  36.2 | DRAM rd  64.3 wr  30.3 GB/s
+KL2 kbf8 no-red        F/c  451.6 | per call: L2in  76.8 = own-SNC LLC  23.7 + other-SNC LLC  46.3 (hitm  19.0 fwd  27.3) + DRAM   7.2 | dirtyout  32.7 | DRAM rd  62.9 wr  28.3 GB/s
+### per-thread layer timing
+KL=1 kbf=16: Avg layer [ms]: last thread started 0.012 | threads done: first 10.204 median 10.722 last 11.021 | layer end 11.024
+KL=2 kbf=8: Avg layer [ms]: last thread started 0.007 | threads done: first 8.593 median 9.130 last 9.444 | layer end 9.851

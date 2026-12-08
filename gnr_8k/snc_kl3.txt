@@ -1,0 +1,42 @@
+### 8192x8192x12288, KL=3 kbf=8 (brcount 16), 126 threads = 3 x 42 per SNC; F/c/core of 1024
+csink_interleave           layers=1   F/c  442.3  
+csink_bound                layers=1   F/c  461.3  Experiment: A/B slice of K-layer l bound to NUMA node l (0.4 GB moved, 0 failures)
+csink_bound_absink         layers=1   F/c  496.8  Experiment: A/B slice of K-layer l bound to NUMA node l (0.4 GB moved, 0 failures)
+csink_interleave           layers=-1  F/c  479.1  
+csink_bound                layers=-1  F/c  485.5  Experiment: A/B slice of K-layer l bound to NUMA node l (4.0 GB moved, 0 failures)
+real_bound_noRed           layers=1   F/c  485.2  Experiment: A/B slice of K-layer l bound to NUMA node l (0.4 GB moved, 0 failures)
+real_bound_full            layers=-1  F/c  446.3  Experiment: A/B slice of K-layer l bound to NUMA node l (4.0 GB moved, 0 failures)
+L2-resident ref (126 thr): avg 632.1  
+## csink_interleave
+350,327,109,804 cycles
+2,001,161,060 ocr.reads_to_core.l3_hit
+3,900,868,896 ocr.reads_to_core.l3_miss
+82,502,446 ocr.reads_to_core.l3_miss_local
+908,916,531 ocr.reads_to_core.snc_cache.hitm
+2,910,545,187 ocr.reads_to_core.snc_cache.hit_with_fwd
+5,907,543,545 l2_lines_in.all
+228,483,006 l2_lines_out.non_silent
+174,223,449,876 l2_rqsts.references
+5,911,198,270 l2_rqsts.miss
+## csink_bound
+334,095,543,613 cycles
+5,671,183,798 ocr.reads_to_core.l3_hit
+232,019,356 ocr.reads_to_core.l3_miss
+85,984,783 ocr.reads_to_core.l3_miss_local
+30,164,637 ocr.reads_to_core.snc_cache.hitm
+111,009,529 ocr.reads_to_core.snc_cache.hit_with_fwd
+5,895,805,180 l2_lines_in.all
+221,149,664 l2_lines_out.non_silent
+173,916,486,500 l2_rqsts.references
+5,904,988,793 l2_rqsts.miss
+## csink_bound_absink
+308,715,498,710 cycles
+59,678,520 ocr.reads_to_core.l3_hit
+18,526,205 ocr.reads_to_core.l3_miss
+690,275 ocr.reads_to_core.l3_miss_local
+3,633,846 ocr.reads_to_core.snc_cache.hitm
+10,421,021 ocr.reads_to_core.snc_cache.hit_with_fwd
+79,604,229 l2_lines_in.all
+26,172,268 l2_lines_out.non_silent
+161,340,439,077 l2_rqsts.references
+75,787,797 l2_rqsts.miss

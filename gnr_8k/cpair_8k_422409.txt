@@ -1,0 +1,76 @@
+Run at Mon Dec  7 04:05:23 PM PST 2026
+7924340 Contiguous AMX A tiles: A blocks as 16-wide M panels (SFC_CA_GEMM_A_MPANEL=1, needs libxsmm_amx_a_mpanel.patch)
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 103428.1 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.054 GHz -> 393.3 FLOPs/cycle/core -> 38.41% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 104463.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.063 GHz -> 395.6 FLOPs/cycle/core -> 38.63% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 104611.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.060 GHz -> 396.7 FLOPs/cycle/core -> 38.74% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 100434.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.053 GHz -> 382.1 FLOPs/cycle/core -> 37.32% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 101004.9 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.064 GHz -> 382.3 FLOPs/cycle/core -> 37.33% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 100551.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.061 GHz -> 381.2 FLOPs/cycle/core -> 37.23% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 99508.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 371.7 FLOPs/cycle/core -> 36.30% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 100658.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.098 GHz -> 374.8 FLOPs/cycle/core -> 36.60% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 100230.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.111 GHz -> 371.0 FLOPs/cycle/core -> 36.23% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 88854.67 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.016 GHz -> 344.3 FLOPs/cycle/core -> 33.62% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 91880.44 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.020 GHz -> 355.4 FLOPs/cycle/core -> 34.71% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 88449.73 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.017 GHz -> 342.6 FLOPs/cycle/core -> 33.46% of peak at measured freq
+=== kl1 KL=1 kbf=16 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 89368.31 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.043 GHz -> 341.8 FLOPs/cycle/core -> 33.38% of peak at measured freq
+=== kl1 KL=1 kbf=16 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 91847.58 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.032 GHz -> 353.1 FLOPs/cycle/core -> 34.48% of peak at measured freq
+=== kl1 KL=1 kbf=16 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 90943.86 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.033 GHz -> 349.5 FLOPs/cycle/core -> 34.13% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=0 PAIRED_C_LOAD=0
+MEASURE 102575.1 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.056 GHz -> 389.8 FLOPs/cycle/core -> 38.07% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 103609.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.061 GHz -> 392.8 FLOPs/cycle/core -> 38.36% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 104399 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.055 GHz -> 397.0 FLOPs/cycle/core -> 38.77% of peak at measured freq
+tag      KL  kbf  rm  pf_c  a_mpanel  paired_c  gflops    ghz    pct_meas
+kl2      2   8    1   1     0         0         103428.1  2.054  38.41
+kl2      2   8    1   1     1         0         104463.5  2.063  38.63
+kl2      2   8    1   1     1         1         104611.5  2.060  38.74
+kl2      2   4    1   1     0         0         100434.6  2.053  37.32
+kl2      2   4    1   1     1         0         101004.9  2.064  37.33
+kl2      2   4    1   1     1         1         100551.3  2.061  37.23
+kl4      4   4    1   1     0         0         99508.6   2.092  36.30
+kl4      4   4    1   1     1         0         100658.8  2.098  36.60
+kl4      4   4    1   1     1         1         100230.5  2.111  36.23
+kl1      1   8    1   1     0         0         88854.67  2.016  33.62
+kl1      1   8    1   1     1         0         91880.44  2.020  34.71
+kl1      1   8    1   1     1         1         88449.73  2.017  33.46
+kl1      1   16   1   1     0         0         89368.31  2.043  33.38
+kl1      1   16   1   1     1         0         91847.58  2.032  34.48
+kl1      1   16   1   1     1         1         90943.86  2.033  34.13
+kl2_rep  2   8    1   1     0         0         102575.1  2.056  38.07
+kl2_rep  2   8    1   1     1         0         103609.7  2.061  38.36
+kl2_rep  2   8    1   1     1         1         104399    2.055  38.77
+Done at Mon Dec  7 04:07:31 PM PST 2026

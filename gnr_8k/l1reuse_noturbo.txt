@@ -1,0 +1,24 @@
+### SNC0 4096^3 KL=1, 1 layer (brcount = 128/kbf)
+ref bm32 br16 sB1 Ampanel                         518.8@1.991  519.5@1.991  
+ref bm32 br16 sB0 Ampanel                         536.7@1.991  535.7@1.991  
+ref bm32 br16 sB0 noAmpanel                       519.5@1.991  519.1@1.990  
+bm64 br16 sB1 (B reused in-call)                  465.3@1.991  464.7@1.990  
+bm64 br16 sB0 (B reused in-call)                  502.1@1.990  501.5@1.990  
+bm64 br8 sB1 (B reused in-call)                   387.5@1.987  387.8@1.987  
+bm64 br8 sB0 (B reused in-call)                   427.2@1.988  427.5@1.987  
+bm128 br16 sB1 (B reused in-call)                 438.2@1.989  438.5@1.989  
+bm128 br16 sB0 (B reused in-call)                 478.1@1.989  477.1@1.989  
+bm128 br8 sB1 (B reused in-call)                  397.1@1.987  397.6@1.988  
+bm128 br8 sB0 (B reused in-call)                  437.6@1.987  437.9@1.988  
+bm32 kbf13 m_step2 sB0 Ampanel                    456.2@1.990  455.9@1.990  disabled
+bm32 kbf13 m_step4 sB0 Ampanel                    410.0@1.989  410.3@1.989  disabled
+bm32 kbf13 m_step8 sB0 Ampanel                    331.5@1.989  331.5@1.989  disabled
+bm32 kbf16 m_step2 sB0 Ampanel                    465.2@1.988  464.5@1.988  
+bm32 kbf16 m_step4 sB0 Ampanel                    457.4@1.988  457.5@1.988  
+bm32 kbf16 m_step8 sB0 Ampanel                    430.6@1.987  430.9@1.988  
+### full socket 8192^3 KL=2, 128 thr, interleave, all layers, 20 iters
+ref bm32 kbf8 sB0 Ampanel                         433.0@1.984  433.4@1.986  
+bm64 kbf8 sB0                                     394.5@1.983  394.3@1.983  
+bm128 kbf8 sB0                                    368.3@1.983  368.5@1.983  
+bm64 kbf16 sB0                                    332.5@1.984  332.8@1.984  
+bm128 kbf16 sB0                                   310.3@1.983  311.6@1.985  

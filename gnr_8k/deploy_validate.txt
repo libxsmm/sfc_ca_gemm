@@ -1,0 +1,32 @@
+PASS KL1 kbf4 SNC0, fused                                       Check-norm 0.002961015059503513228989
+PASS KL1 kbf4 SNC0, not fused                                   Check-norm 0.002961042899058346535013
+PASS KL1 kbf5 uneven rounds, fused, FIRST_BETA0                 Check-norm 0.003239629244065729812146
+PASS KL3 kbf5 uneven K (86/85/85), default red                  Check-norm 0.003693713723311077643668
+PASS KL3 kbf5 best (bind, owner128, FIRST_BETA0)                Check-norm 0.003693713723311077643668
+PASS KL3 kbf5 reduction=vec                                     Check-norm 0.003693713723311077643668
+PASS KL3 kbf5 reduction=fine                                    Check-norm 0.003693713723311077643668
+PASS KL3 kbf5 reduction=tree                                    Check-norm 0.004042692374258242959950
+PASS KL3 kbf5 reduction=locks                                   Check-norm 0.004980272872608783839288
+PASS KL2 kbf8 128 cores, owner                                  Check-norm 0.004276164188917478715946
+PASS KL5 kbf3 uneven K, owner                                   Check-norm 0.003232969632757534336753
+failures: 0
+kl3: 8192x8192x8192 kbf=5 K_layers=3 m_step=2, 126 cores (42 per SNC; cores 84 and 127 idle)
+  Uneven K split: 256 K blocks over 3 layer(s) x 5 rounds, brcounts 17 18 (one BRGEMM per brcount)
+  Time is 132.09 ms (116537.6 GFLOPS)
+  Measured freq 2.136 GHz -> 433.0 FLOPs/cycle/core -> 42.29% of peak at measured freq
+kl2: 8192x8192x8192 kbf=8 K_layers=2 m_step=1, 128 cores
+  Time is 137.37 ms (112057.2 GFLOPS)
+  Measured freq 2.075 GHz -> 421.9 FLOPs/cycle/core -> 41.20% of peak at measured freq
+snc: three independent 8192x8192x8192 GEMMs (kbf=16 K_layers=1 m_step=2), one per SNC
+ SNC0:
+  Time is 331.85 ms (46386.52 GFLOPS)
+  Measured freq 2.006 GHz -> 550.6 FLOPs/cycle/core -> 53.77% of peak at measured freq
+ SNC1:
+  Time is 332.27 ms (46327.89 GFLOPS)
+  Measured freq 2.005 GHz -> 550.2 FLOPs/cycle/core -> 53.73% of peak at measured freq
+ SNC2:
+  Time is 333.74 ms (46123.17 GFLOPS)
+  Measured freq 2.002 GHz -> 548.6 FLOPs/cycle/core -> 53.58% of peak at measured freq
+snc0: 8192x8192x8192 kbf=16 K_layers=1 m_step=2 on cores 0-41, memory node 0
+  Time is 327.95 ms (46936.85 GFLOPS)
+  Measured freq 2.008 GHz -> 556.7 FLOPs/cycle/core -> 54.36% of peak at measured freq

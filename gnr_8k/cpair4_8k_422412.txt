@@ -1,0 +1,36 @@
+Run at Mon Dec  7 04:09:17 PM PST 2026
+7924340 Contiguous AMX A tiles: A blocks as 16-wide M panels (SFC_CA_GEMM_A_MPANEL=1, needs libxsmm_amx_a_mpanel.patch)
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 104771 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.058 GHz -> 397.7 FLOPs/cycle/core -> 38.84% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 103830.1 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.070 GHz -> 391.9 FLOPs/cycle/core -> 38.27% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 90486.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.026 GHz -> 349.0 FLOPs/cycle/core -> 34.08% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 89256.86 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.022 GHz -> 344.9 FLOPs/cycle/core -> 33.68% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 104535.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.056 GHz -> 397.1 FLOPs/cycle/core -> 38.78% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 103704.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.070 GHz -> 391.3 FLOPs/cycle/core -> 38.22% of peak at measured freq
+=== kl1_rep KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=0
+MEASURE 90759.4 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.018 GHz -> 351.4 FLOPs/cycle/core -> 34.32% of peak at measured freq
+=== kl1_rep KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1 PAIRED_C_LOAD=1
+MEASURE 88024.21 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.018 GHz -> 340.7 FLOPs/cycle/core -> 33.27% of peak at measured freq
+tag      KL  kbf  rm  pf_c  a_mpanel  paired_c  gflops    ghz    pct_meas
+kl2      2   8    1   1     1         0         104771    2.058  38.84
+kl2      2   8    1   1     1         1         103830.1  2.070  38.27
+kl1      1   8    1   1     1         0         90486.26  2.026  34.08
+kl1      1   8    1   1     1         1         89256.86  2.022  33.68
+kl2_rep  2   8    1   1     1         0         104535.8  2.056  38.78
+kl2_rep  2   8    1   1     1         1         103704.5  2.070  38.22
+kl1_rep  1   8    1   1     1         0         90759.4   2.018  34.32
+kl1_rep  1   8    1   1     1         1         88024.21  2.018  33.27
+Done at Mon Dec  7 04:10:14 PM PST 2026

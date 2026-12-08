@@ -1,0 +1,13 @@
+KL1 kbf16                  F/c  379.4 (  96.5 TF) | per call: L2in  87.9 = own-SNC LLC  26.9 + other-SNC  53.7 (hitm  19.1 fwd  34.6) + DRAM  7.3  
+KL1 kbf16 bindC            F/c  384.6 (  97.8 TF) | per call: L2in  87.9 = own-SNC LLC  45.9 + other-SNC  34.6 (hitm   0.6 fwd  34.0) + DRAM  7.4  bound to the owning thread's NUMA node (1.88 GB, 0 failures)
+KL2 kbf8                   F/c  431.9 ( 109.8 TF) | per call: L2in  81.1 = own-SNC LLC  24.9 + other-SNC  48.8 (hitm  21.4 fwd  27.4) + DRAM  7.4  
+KL2 kbf8 bindC             F/c  446.1 ( 113.5 TF) | per call: L2in  80.9 = own-SNC LLC  43.6 + other-SNC  29.4 (hitm   3.0 fwd  26.5) + DRAM  7.9  bound to the owning thread's NUMA node (2.01 GB, 0 failures)
+KL1 kbf16                  F/c  382.5 (  97.3 TF) | per call: L2in  87.9 = own-SNC LLC  27.2 + other-SNC  53.3 (hitm  19.1 fwd  34.2) + DRAM  7.3  
+KL1 kbf16 bindC            F/c  378.2 (  96.2 TF) | per call: L2in  87.8 = own-SNC LLC  45.3 + other-SNC  35.1 (hitm   0.6 fwd  34.5) + DRAM  7.3  bound to the owning thread's NUMA node (1.88 GB, 0 failures)
+KL2 kbf8                   F/c  434.3 ( 110.4 TF) | per call: L2in  81.1 = own-SNC LLC  25.2 + other-SNC  48.4 (hitm  21.1 fwd  27.3) + DRAM  7.3  
+KL2 kbf8 bindC             F/c  444.2 ( 112.9 TF) | per call: L2in  80.9 = own-SNC LLC  43.5 + other-SNC  29.4 (hitm   3.0 fwd  26.5) + DRAM  8.0  bound to the owning thread's NUMA node (2.01 GB, 0 failures)
+### correctness 2048^3 with bindC
+Experiment: C tiles bound to the owning thread's NUMA node (0.01 GB, 0 failures)
+Check-norm    : 0.002148304764055526065031
+Experiment: C tiles bound to the owning thread's NUMA node (0.02 GB, 0 failures)
+Check-norm    : 0.003119569096837205342959

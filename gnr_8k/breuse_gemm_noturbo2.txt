@@ -1,0 +1,17 @@
+no_turbo=1
+### microbench, 42 cores SNC0 (hot C, beta=0): F/c@GHz
+A+B from L2 (64 KB/call), streaming           698.8@1.987  698.7@1.988  698.8@1.988
+A+B in L1 (40 KB/call, brcount 10)            825.3@1.987  822.9@1.987  822.3@1.987
+B in L1, A from L2 (brcount 16)               822.7@1.988  823.0@1.988  822.7@1.988
+### SNC0 GEMM 4096^3 KL=1 kbf=8 (brcount 16), 1 layer, 400 iters: F/c@GHz
+m_step=1 streamB=1                            520.1@1.991  520.4@1.992  518.8@1.991
+m_step=1 streamB=0                            536.5@1.991  536.6@1.991  537.0@1.991
+m_step=2 streamB=1                            509.4@1.991  509.9@1.991  509.3@1.991
+m_step=2 streamB=0                            542.1@1.990  542.4@1.990  542.7@1.991
+m_step=4 streamB=1                            484.4@1.989  484.8@1.989  483.2@1.989
+m_step=4 streamB=0                            521.6@1.989  521.9@1.989  522.3@1.989
+### full socket 8192^3 KL=2 kbf=8, 128 thr, interleave 0,1,2, all layers, 20 iters: F/c@GHz
+m_step=1 streamB=1                            419.4@1.984  412.5@1.986  419.8@1.984
+m_step=1 streamB=0                            432.8@1.984  431.3@1.986  430.4@1.983
+m_step=2 streamB=1                            405.5@1.983  410.4@1.986  410.1@1.984
+m_step=2 streamB=0                            427.4@1.985  427.8@1.983  428.1@1.983

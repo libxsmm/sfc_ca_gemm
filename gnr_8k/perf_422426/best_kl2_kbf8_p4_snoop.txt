@@ -1,0 +1,38 @@
+# started on Mon Dec  7 16:19:49 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256  2,117,037,551,907      cycles                                                                  (27.27%)
+S0      256     18,220,290,670      ocr.reads_to_core.l3_hit                                                (27.27%)
+S0      256     40,667,076,162      ocr.reads_to_core.l3_miss                                               (27.28%)
+S0      256      5,617,073,744      ocr.reads_to_core.l3_miss_local                                         (18.19%)
+S0      256        106,600,687      ocr.reads_to_core.l3_hit.snoop_hitm                                        (18.18%)
+S0      256     15,432,457,766      ocr.reads_to_core.snc_cache.hitm                                        (18.18%)
+S0      256     19,561,910,347      ocr.reads_to_core.snc_cache.hit_with_fwd                                        (18.18%)
+S0      256            439,027      ocr.reads_to_core.remote_cache.snoop_hitm                                        (18.18%)
+S0      256          5,752,612      ocr.reads_to_core.remote_cache.snoop_hit_with_fwd                                        (18.18%)
+S0      256     26,189,025,994      ocr.modified_write.any_response                                         (18.18%)
+S0      256                528      ocr.streaming_wr.any_response                                           (18.17%)
+S0      126                  0      unc_cha_dir_lookup.snp                                                
+S0      126                  0      unc_cha_dir_lookup.no_snp                                             
+S0      126            906,861      unc_cha_tor_inserts.rem_snps                                          
+S0      126            906,458      unc_cha_llc_lookup.remote_snp                                         
+S1      256    235,150,290,014      cycles                                                                  (27.26%)
+S1      256      1,084,863,307      ocr.reads_to_core.l3_hit                                                (27.27%)
+S1      256      1,243,485,081      ocr.reads_to_core.l3_miss                                               (27.28%)
+S1      256            489,906      ocr.reads_to_core.l3_miss_local                                         (18.19%)
+S1      256          1,834,216      ocr.reads_to_core.l3_hit.snoop_hitm                                        (18.18%)
+S1      256         11,386,177      ocr.reads_to_core.snc_cache.hitm                                        (18.18%)
+S1      256      1,219,366,552      ocr.reads_to_core.snc_cache.hit_with_fwd                                        (18.18%)
+S1      256          2,322,630      ocr.reads_to_core.remote_cache.snoop_hitm                                        (18.18%)
+S1      256          1,838,902      ocr.reads_to_core.remote_cache.snoop_hit_with_fwd                                        (18.18%)
+S1      256        535,304,618      ocr.modified_write.any_response                                         (18.18%)
+S1      256                  0      ocr.streaming_wr.any_response                                           (18.17%)
+S1      126                  0      unc_cha_dir_lookup.snp                                                
+S1      126                  0      unc_cha_dir_lookup.no_snp                                             
+S1      126          5,236,571      unc_cha_tor_inserts.rem_snps                                          
+S1      126          5,236,474      unc_cha_llc_lookup.remote_snp                                         
+
+      11.828399261 seconds time elapsed
+

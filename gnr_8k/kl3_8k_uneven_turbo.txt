@@ -1,0 +1,25 @@
+no_turbo=0
+### 8192^3 KL=3 kbf=4, 126 threads
+old (PF_C=1, no fuse) m1                     | 103.0 TF   0.0 F/c  0.0% @2.116| 103.4 TF   0.0 F/c  0.0% @2.113
+PF_C=0 no fuse m2 + bind                     | 109.4 TF   0.0 F/c  0.0% @2.121| 109.2 TF   0.0 F/c  0.0% @2.120
+new (fused span8) m2                         | 105.0 TF   0.0 F/c  0.0% @2.117| 104.6 TF   0.0 F/c  0.0% @2.121
+new m2 + bind                                | 106.7 TF   0.0 F/c  0.0% @2.136| 106.8 TF   0.0 F/c  0.0% @2.135
+### 8192^3 KL=3 kbf=5, 126 threads
+old (PF_C=1, no fuse) m1                     | 109.9 TF   0.0 F/c  0.0% @2.110| 110.5 TF   0.0 F/c  0.0% @2.102
+PF_C=0 no fuse m2 + bind                     | 113.4 TF   0.0 F/c  0.0% @2.128| 113.9 TF   0.0 F/c  0.0% @2.125
+new (fused span8) m2                         | 114.5 TF   0.0 F/c  0.0% @2.114| 114.2 TF   0.0 F/c  0.0% @2.118
+new m2 + bind                                | 114.3 TF   0.0 F/c  0.0% @2.146| 114.8 TF   0.0 F/c  0.0% @2.146
+### 8192^3 KL=3 kbf=6, 126 threads
+old (PF_C=1, no fuse) m1                     | 108.5 TF   0.0 F/c  0.0% @2.094| 109.6 TF   0.0 F/c  0.0% @2.087
+PF_C=0 no fuse m2 + bind                     | 110.6 TF   0.0 F/c  0.0% @2.129| 110.5 TF   0.0 F/c  0.0% @2.127
+new (fused span8) m2                         | 114.6 TF   0.0 F/c  0.0% @2.105| 113.9 TF   0.0 F/c  0.0% @2.114
+new m2 + bind                                | 113.4 TF   0.0 F/c  0.0% @2.148| 113.1 TF   0.0 F/c  0.0% @2.152
+### 8192^3 KL=3 kbf=8, 126 threads
+old (PF_C=1, no fuse) m1                     | 101.8 TF   0.0 F/c  0.0% @2.094|  99.6 TF   0.0 F/c  0.0% @2.115
+PF_C=0 no fuse m2 + bind                     | 105.8 TF   0.0 F/c  0.0% @2.131| 106.2 TF   0.0 F/c  0.0% @2.129
+new (fused span8) m2                         | 108.6 TF   0.0 F/c  0.0% @2.105| 108.8 TF   0.0 F/c  0.0% @2.103
+new m2 + bind                                | 108.7 TF   0.0 F/c  0.0% @2.152| 108.7 TF   0.0 F/c  0.0% @2.156
+### references
+8192^3 KL2 kbf8 128 thr, new m1              | 111.7 TF   0.0 F/c  0.0% @2.085| 109.0 TF   0.0 F/c  0.0% @2.101
+8192^3 KL1 kbf16 128 thr, new m1             |  94.2 TF   0.0 F/c  0.0% @2.087|  97.0 TF   0.0 F/c  0.0% @2.082
+8192x8192x12288 KL3 kbf8, new m2 + bind      | 124.3 TF   0.0 F/c  0.0% @2.098| 125.1 TF   0.0 F/c  0.0% @2.098

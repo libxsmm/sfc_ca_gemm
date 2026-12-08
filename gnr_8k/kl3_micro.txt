@@ -1,0 +1,27 @@
+no_turbo=1
+### KL=3 kbf=8 (brcount 16)
+old (PF_C=1, no fuse) m1                      436.1 463.1
+old m1 + bind K-layers/C                      480.6 478.9
+PF_C=0 no fuse m1 + bind                      477.2 478.2
+new (PF_C=0, fused span8) m1                  472.5 471.2
+new m1 + bind                                 478.3 477.9
+new m2                                        479.8 488.2
+new m2 + bind                                 500.6 499.6
+PF_C=0 no fuse m2 + bind                      489.0 487.0
+### KL=3 kbf=4 (brcount 32)
+old (PF_C=1, no fuse) m1                      419.3 419.3
+old m1 + bind K-layers/C                      440.3 440.2
+PF_C=0 no fuse m1 + bind                      433.5 433.0
+new (PF_C=0, fused span8) m1                  422.9 422.6
+new m1 + bind                                 440.5 441.1
+new m2                                        419.8 420.8
+new m2 + bind                                 439.4 439.1
+PF_C=0 no fuse m2 + bind                      431.8 431.6
+### reference: 3 independent 8192x8192x4096 SNC problems at once (same per-die work, no reduction), new m2
+SNC0/1/2: 520.6 520.2 521.0
+### correctness 1536x2048x3072 KL=3 new + bind
+L2 abs.error  : 0.284469483058625460802915
+L2 rel.error  : 4080.739256809178641560720280
+Linf abs.error: 0.001037597656250000000000
+Linf rel.error: 2149.721311475409947888692841
+Check-norm    : 0.003471338804528885813722

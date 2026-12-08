@@ -1,0 +1,8 @@
+C sink, A/B interleaved         574.2
+C sink, A/B SNC-local           575.0
+C sink, A/B sink (no misses)    590.5
+real C, A/B SNC-local, no red   473.7
+C sink, A/B interleaved         572.7
+C sink, A/B SNC-local           574.9
+C sink, A/B sink (no misses)    645.4
+real C, A/B SNC-local, no red   483.8

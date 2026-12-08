@@ -1,0 +1,58 @@
+Run at Mon Dec  7 03:56:22 PM PST 2026
+0c9100e SFC-ordered C layout (SFC_CA_GEMM_C_SFC=1)
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=0
+MEASURE 102612.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.062 GHz -> 388.7 FLOPs/cycle/core -> 37.96% of peak at measured freq
+=== kl2 KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 104696.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.057 GHz -> 397.6 FLOPs/cycle/core -> 38.83% of peak at measured freq
+=== paper KL=4 kbf=1 RM=0 PF_C=0 A_MPANEL=0
+MEASURE 100921.2 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.110 GHz -> 373.7 FLOPs/cycle/core -> 36.49% of peak at measured freq
+=== paper KL=4 kbf=1 RM=0 PF_C=0 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 101205.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.121 GHz -> 372.7 FLOPs/cycle/core -> 36.40% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 A_MPANEL=0
+MEASURE 99582.63 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.097 GHz -> 370.9 FLOPs/cycle/core -> 36.23% of peak at measured freq
+=== kl4 KL=4 kbf=4 RM=1 PF_C=1 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 101192.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.103 GHz -> 375.9 FLOPs/cycle/core -> 36.71% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 A_MPANEL=0
+MEASURE 98876.22 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.066 GHz -> 373.8 FLOPs/cycle/core -> 36.51% of peak at measured freq
+=== kl2 KL=2 kbf=4 RM=1 PF_C=1 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 100713.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.073 GHz -> 379.5 FLOPs/cycle/core -> 37.06% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=0
+MEASURE 89303.17 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.016 GHz -> 346.0 FLOPs/cycle/core -> 33.79% of peak at measured freq
+=== kl1 KL=1 kbf=8 RM=1 PF_C=1 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 91695.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.021 GHz -> 354.5 FLOPs/cycle/core -> 34.62% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=0
+MEASURE 101741.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.066 GHz -> 384.7 FLOPs/cycle/core -> 37.56% of peak at measured freq
+=== kl2_rep KL=2 kbf=8 RM=1 PF_C=1 A_MPANEL=1
+Experiment: A blocks stored as 16-wide M panels (contiguous AMX A tiles, lda=16)
+MEASURE 104187.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.054 GHz -> 396.2 FLOPs/cycle/core -> 38.70% of peak at measured freq
+tag      KL  kbf  rm  pf_c  a_mpanel  gflops    ghz    pct_meas
+kl2      2   8    1   1     0         102612.5  2.062  37.96
+kl2      2   8    1   1     1         104696.7  2.057  38.83
+paper    4   1    0   0     0         100921.2  2.110  36.49
+paper    4   1    0   0     1         101205.7  2.121  36.40
+kl4      4   4    1   1     0         99582.63  2.097  36.23
+kl4      4   4    1   1     1         101192.3  2.103  36.71
+kl2      2   4    1   1     0         98876.22  2.066  36.51
+kl2      2   4    1   1     1         100713.5  2.073  37.06
+kl1      1   8    1   1     0         89303.17  2.016  33.79
+kl1      1   8    1   1     1         91695.19  2.021  34.62
+kl2_rep  2   8    1   1     0         101741.6  2.066  37.56
+kl2_rep  2   8    1   1     1         104187.7  2.054  38.70
+Done at Mon Dec  7 03:57:45 PM PST 2026

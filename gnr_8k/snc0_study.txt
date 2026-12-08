@@ -1,0 +1,72 @@
+##### A) A/B dial: every call a new A/B panel pair from the pool, C hot, beta=0 (no C read)
+threads=42 brcount=16 rounds=1 ab_pool_KB=64 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=695.8 cyc/call=1507 GHz=1.989 GFLOPS=57765
+threads=1 brcount=16 rounds=1 ab_pool_KB=64 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=698.2 cyc/call=1502 GHz=2.985 GFLOPS=2084
+threads=42 brcount=16 rounds=1 ab_pool_KB=64 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=695.7 cyc/call=1507 GHz=1.991 GFLOPS=57767
+threads=42 brcount=16 rounds=1 ab_pool_KB=256 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=692.6 cyc/call=1514 GHz=1.990 GFLOPS=55765
+threads=1 brcount=16 rounds=1 ab_pool_KB=256 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=696.1 cyc/call=1506 GHz=2.992 GFLOPS=2083
+threads=42 brcount=16 rounds=1 ab_pool_KB=256 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=693.0 cyc/call=1513 GHz=1.991 GFLOPS=57540
+threads=42 brcount=16 rounds=1 ab_pool_KB=512 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=689.2 cyc/call=1522 GHz=1.990 GFLOPS=57372
+threads=1 brcount=16 rounds=1 ab_pool_KB=512 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=690.5 cyc/call=1518 GHz=2.982 GFLOPS=2059
+threads=42 brcount=16 rounds=1 ab_pool_KB=512 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=688.2 cyc/call=1524 GHz=1.991 GFLOPS=57266
+threads=42 brcount=16 rounds=1 ab_pool_KB=1024 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=686.1 cyc/call=1528 GHz=1.990 GFLOPS=48979
+threads=1 brcount=16 rounds=1 ab_pool_KB=1024 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=478.9 cyc/call=2190 GHz=2.985 GFLOPS=1430
+threads=42 brcount=16 rounds=1 ab_pool_KB=1024 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=684.6 cyc/call=1532 GHz=1.990 GFLOPS=56858
+threads=42 brcount=16 rounds=1 ab_pool_KB=1536 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=655.8 cyc/call=1599 GHz=2.000 GFLOPS=40109
+threads=1 brcount=16 rounds=1 ab_pool_KB=1536 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=694.7 cyc/call=1509 GHz=2.980 GFLOPS=2070
+threads=42 brcount=16 rounds=1 ab_pool_KB=1536 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=692.0 cyc/call=1515 GHz=1.989 GFLOPS=56408
+threads=42 brcount=16 rounds=1 ab_pool_KB=2048 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=638.2 cyc/call=1643 GHz=1.988 GFLOPS=44920
+threads=1 brcount=16 rounds=1 ab_pool_KB=2048 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=659.3 cyc/call=1590 GHz=2.980 GFLOPS=1965
+threads=42 brcount=16 rounds=1 ab_pool_KB=2048 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=678.3 cyc/call=1546 GHz=1.988 GFLOPS=55638
+threads=42 brcount=16 rounds=1 ab_pool_KB=3072 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=69.5 cyc/call=15097 GHz=2.691 GFLOPS=7202
+threads=1 brcount=16 rounds=1 ab_pool_KB=3072 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=128.7 cyc/call=8145 GHz=3.586 GFLOPS=462
+threads=42 brcount=16 rounds=1 ab_pool_KB=3072 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=117.6 cyc/call=8917 GHz=2.690 GFLOPS=13152
+threads=42 brcount=16 rounds=1 ab_pool_KB=4096 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=65.1 cyc/call=16111 GHz=2.689 GFLOPS=6763
+threads=1 brcount=16 rounds=1 ab_pool_KB=4096 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=124.2 cyc/call=8441 GHz=3.586 GFLOPS=445
+threads=42 brcount=16 rounds=1 ab_pool_KB=4096 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=113.7 cyc/call=9220 GHz=2.692 GFLOPS=12730
+threads=42 brcount=16 rounds=1 ab_pool_KB=8192 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=64.9 cyc/call=16165 GHz=2.687 GFLOPS=7303
+threads=1 brcount=16 rounds=1 ab_pool_KB=8192 c_KB=2 shared=0 no_c_read=1 calls/thr=300000 F/c=124.2 cyc/call=8442 GHz=3.585 GFLOPS=445
+threads=42 brcount=16 rounds=1 ab_pool_KB=8192 c_KB=2 shared=1 no_c_read=1 calls/thr=300000 F/c=113.7 cyc/call=9225 GHz=2.691 GFLOPS=12732
+##### B) C dial: A/B pool 256 KB (L2-hot), 8 K rounds, c_tiles C tiles revisited per round
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=2 shared=0 no_c_read=0 calls/thr=300000 F/c=634.2 cyc/call=1653 GHz=1.990 GFLOPS=52743
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=2 shared=0 no_c_read=0 calls/thr=300000 F/c=636.6 cyc/call=1647 GHz=2.974 GFLOPS=1893
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=128 shared=0 no_c_read=0 calls/thr=299520 F/c=626.9 cyc/call=1673 GHz=1.990 GFLOPS=52035
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=128 shared=0 no_c_read=0 calls/thr=299520 F/c=629.7 cyc/call=1665 GHz=2.993 GFLOPS=1884
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=256 shared=0 no_c_read=0 calls/thr=299008 F/c=627.5 cyc/call=1671 GHz=1.990 GFLOPS=52289
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=256 shared=0 no_c_read=0 calls/thr=299008 F/c=629.8 cyc/call=1665 GHz=2.980 GFLOPS=1876
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=512 shared=0 no_c_read=0 calls/thr=299008 F/c=627.1 cyc/call=1672 GHz=1.990 GFLOPS=52092
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=512 shared=0 no_c_read=0 calls/thr=299008 F/c=629.9 cyc/call=1665 GHz=2.988 GFLOPS=1882
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=1024 shared=0 no_c_read=0 calls/thr=299008 F/c=625.6 cyc/call=1676 GHz=1.990 GFLOPS=51434
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=1024 shared=0 no_c_read=0 calls/thr=299008 F/c=628.5 cyc/call=1668 GHz=2.976 GFLOPS=1870
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=2048 shared=0 no_c_read=0 calls/thr=294912 F/c=604.4 cyc/call=1735 GHz=1.985 GFLOPS=49310
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=2048 shared=0 no_c_read=0 calls/thr=294912 F/c=584.4 cyc/call=1794 GHz=2.971 GFLOPS=1736
+threads=42 brcount=16 rounds=8 ab_pool_KB=256 c_KB=4096 shared=0 no_c_read=0 calls/thr=294912 F/c=612.0 cyc/call=1713 GHz=1.992 GFLOPS=50659
+threads=1 brcount=16 rounds=8 ab_pool_KB=256 c_KB=4096 shared=0 no_c_read=0 calls/thr=294912 F/c=548.0 cyc/call=1913 GHz=2.970 GFLOPS=1628
+##### C) GEMM-like: A/B pool + C round trips together
+threads=42 brcount=16 rounds=8 ab_pool_KB=2048 c_KB=1024 shared=0 no_c_read=0 calls/thr=299008 F/c=259.8 cyc/call=4036 GHz=2.688 GFLOPS=27153
+threads=42 brcount=16 rounds=8 ab_pool_KB=2048 c_KB=1024 shared=1 no_c_read=0 calls/thr=299008 F/c=306.2 cyc/call=3424 GHz=2.679 GFLOPS=32395
+threads=42 brcount=16 rounds=8 ab_pool_KB=4096 c_KB=1024 shared=0 no_c_read=0 calls/thr=299008 F/c=63.4 cyc/call=16526 GHz=2.687 GFLOPS=6598
+threads=42 brcount=16 rounds=8 ab_pool_KB=4096 c_KB=1024 shared=1 no_c_read=0 calls/thr=299008 F/c=108.0 cyc/call=9710 GHz=2.687 GFLOPS=12093
+threads=42 brcount=16 rounds=8 ab_pool_KB=4096 c_KB=2048 shared=0 no_c_read=0 calls/thr=294912 F/c=63.1 cyc/call=16619 GHz=2.687 GFLOPS=6597
+threads=42 brcount=16 rounds=8 ab_pool_KB=4096 c_KB=2048 shared=1 no_c_read=0 calls/thr=294912 F/c=108.1 cyc/call=9698 GHz=2.687 GFLOPS=12095
+threads=42 brcount=16 rounds=8 ab_pool_KB=8192 c_KB=2048 shared=0 no_c_read=0 calls/thr=294912 F/c=55.5 cyc/call=18887 GHz=2.686 GFLOPS=6233
+threads=42 brcount=16 rounds=8 ab_pool_KB=8192 c_KB=2048 shared=1 no_c_read=0 calls/thr=294912 F/c=108.1 cyc/call=9702 GHz=2.687 GFLOPS=12098
+##### Counters (separate runs)
+CNT A pairs=1   private 42             per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT A pairs=16  private 42             per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT A pairs=64  private 42             per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT A pairs=64  shared  42             per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT A pairs=128 private 42             per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT B ctiles=1024 private 42           per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT C 64/1024 private 42               per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+CNT C 64/1024 shared 42                per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+##### D) real GEMM 4096^3 on SNC0 (fits its LLC), KL=1 kbf=8 (brcount 16, 8 rounds), 1 layer
+GEMM real               F/c  509.4
+CNT GEMM real                          per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+GEMM real_noPFC         F/c  519.7
+CNT GEMM real_noPFC                    per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+GEMM csink_beta0        F/c  566.6
+CNT GEMM csink_beta0                   per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+GEMM absink             F/c  586.5
+CNT GEMM absink                        per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00
+GEMM both_sinks_beta0   F/c  673.9
+CNT GEMM both_sinks_beta0              per call: L2 in    0.0  dirty out    0.0  clean out    0.0  snp1  0.00  snpEvict  0.00  LLCvict  0.00

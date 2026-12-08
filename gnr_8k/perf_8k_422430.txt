@@ -1,0 +1,45 @@
+Run at Mon Dec  7 04:24:10 PM PST 2026
+7492a5e libxsmm patch: opt-in line-wise BF16 C loads (LIBXSMM_X86_AMX_GEMM_PAIRED_C_LOAD=1); slower at 8k, off by default
+=== best_kl2_kbf8 p2_stalls_cha
+Autocalculated 14 layers with total size 5.2 GB
+Time is 149.58 ms (102906.7 GFLOPS)
+MEASURE 102906.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.156 GHz -> 372.9 FLOPs/cycle/core -> 36.42% of peak at measured freq
+=== best_kl2_kbf8 p5_xsnp_req
+Autocalculated 14 layers with total size 5.2 GB
+Time is 150.81 ms (102069.5 GFLOPS)
+MEASURE 102069.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.145 GHz -> 371.8 FLOPs/cycle/core -> 36.31% of peak at measured freq
+=== best_kl2_kbf8 p6_wb_power
+Autocalculated 14 layers with total size 5.2 GB
+Time is 151.24 ms (101777.1 GFLOPS)
+MEASURE 101777.1 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.148 GHz -> 370.2 FLOPs/cycle/core -> 36.16% of peak at measured freq
+=== kl1_kbf8 p2_stalls_cha
+Autocalculated 14 layers with total size 5.2 GB
+Time is 170.22 ms (90432.96 GFLOPS)
+MEASURE 90432.96 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.105 GHz -> 335.6 FLOPs/cycle/core -> 32.77% of peak at measured freq
+=== kl1_kbf8 p5_xsnp_req
+Autocalculated 14 layers with total size 5.2 GB
+Time is 167.77 ms (91750.58 GFLOPS)
+MEASURE 91750.58 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.090 GHz -> 342.9 FLOPs/cycle/core -> 33.49% of peak at measured freq
+=== kl1_kbf8 p6_wb_power
+Autocalculated 14 layers with total size 5.2 GB
+Time is 167.65 ms (91816.38 GFLOPS)
+MEASURE 91816.38 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.096 GHz -> 342.2 FLOPs/cycle/core -> 33.42% of peak at measured freq
+=== l2ref p2_stalls_cha
+Throughput           : 160022.7 GFLOPS (1250.18 GFLOPS/core)
+Measured core freq   : avg 1.986 GHz  (min 1.984, max 1.988)
+FLOPs/cycle/core     : avg 632.2  (min 629.6, max 636.2)  -> 61.74% of 1024 FLOPs/cycle
+=== l2ref p5_xsnp_req
+Throughput           : 148912.2 GFLOPS (1163.38 GFLOPS/core)
+Measured core freq   : avg 1.979 GHz  (min 1.964, max 1.998)
+FLOPs/cycle/core     : avg 631.2  (min 582.3, max 635.6)  -> 61.64% of 1024 FLOPs/cycle
+=== l2ref p6_wb_power
+Throughput           : 159859.1 GFLOPS (1248.90 GFLOPS/core)
+Measured core freq   : avg 1.986 GHz  (min 1.977, max 1.988)
+FLOPs/cycle/core     : avg 632.2  (min 628.4, max 637.1)  -> 61.74% of 1024 FLOPs/cycle
+Done at Mon Dec  7 04:25:32 PM PST 2026

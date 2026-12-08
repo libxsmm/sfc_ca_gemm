@@ -1,0 +1,15 @@
+### L2-resident ref, brcount 8/16/32
+brcount=8: FLOPs/cycle/core     : avg 537.0  (min 533.4, max 541.0)  ->
+brcount=16: FLOPs/cycle/core     : avg 631.9  (min 627.9, max 636.2)  ->
+brcount=32: FLOPs/cycle/core     : avg 597.3  (min 594.3, max 600.6)  ->
+### F/c/core (of 1024)
+base             bm=32  bn=32  KL=2 kbf=8  strA=1 strB=1  1layer  454.3  14layers  394.2
+br8              bm=32  bn=32  KL=2 kbf=16 strA=1 strB=1  1layer  368.5  14layers  329.7
+br32             bm=32  bn=32  KL=2 kbf=4  strA=1 strB=1  1layer  430.5  14layers  386.6
+m64              bm=64  bn=32  KL=2 kbf=8  strA=1 strB=1  1layer         14layers       
+m64_BinL1        bm=64  bn=32  KL=2 kbf=8  strA=1 strB=0  1layer         14layers       
+n64              bm=32  bn=64  KL=2 kbf=8  strA=1 strB=1  1layer  432.3  14layers  368.5
+n64_AinL1        bm=32  bn=64  KL=2 kbf=8  strA=0 strB=1  1layer  443.1  14layers  387.0
+m64n64           bm=64  bn=64  KL=2 kbf=8  strA=1 strB=1  1layer  404.2  14layers  361.7
+m64_kl1          bm=64  bn=32  KL=1 kbf=8  strA=1 strB=0  1layer         14layers       
+n64_kl1          bm=32  bn=64  KL=1 kbf=8  strA=0 strB=1  1layer  458.4  14layers  254.5

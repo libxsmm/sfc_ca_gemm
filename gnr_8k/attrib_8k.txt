@@ -1,0 +1,30 @@
+--- brgemm_l2 K=4096 brcount=16 
+FLOPs/cycle/core     : avg 631.9  (min 627.9, max 635.9)  -> 61.71% of 1024 FLOPs/cycle
+--- brgemm_l2 K=4096 brcount=128 
+FLOPs/cycle/core     : avg 729.6  (min 727.6, max 733.6)  -> 71.25% of 1024 FLOPs/cycle
+--- brgemm_l2 K=512 brcount=16 
+FLOPs/cycle/core     : avg 699.1  (min 693.5, max 706.4)  -> 68.27% of 1024 FLOPs/cycle
+--- brgemm_l2 K=4096 brcount=16 LIBXSMM_X86_AMX_GEMM_STREAMING_A=0 LIBXSMM_X86_AMX_GEMM_STREAMING_B=0
+FLOPs/cycle/core     : avg 541.7  (min 532.9, max 549.8)  -> 52.90% of 1024 FLOPs/cycle
+--- gemm KL=2 kbf=8 layers=-1 iters=20 
+Autocalculated 14 layers with total size 5.2 GB
+Measured freq 2.064 GHz -> 392.5 FLOPs/cycle/core -> 38.33% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=1 iters=200 
+Measured freq 2.062 GHz -> 452.5 FLOPs/cycle/core -> 44.19% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=-1 iters=20 SFC_CA_GEMM_FORCE_BETA0=1
+Autocalculated 14 layers with total size 5.2 GB
+Measured freq 2.080 GHz -> 396.1 FLOPs/cycle/core -> 38.68% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=1 iters=200 SFC_CA_GEMM_FORCE_BETA0=1
+Measured freq 2.061 GHz -> 462.2 FLOPs/cycle/core -> 45.13% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=-1 iters=20 LIBXSMM_X86_AMX_GEMM_STREAMING_A=0 LIBXSMM_X86_AMX_GEMM_STREAMING_B=0
+Autocalculated 14 layers with total size 5.2 GB
+Measured freq 2.127 GHz -> 344.3 FLOPs/cycle/core -> 33.62% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=-1 iters=20 SFC_CA_GEMM_SKIP_REDUCTION=1
+Autocalculated 14 layers with total size 5.2 GB
+SFC_CA_GEMM_SKIP_REDUCTION: timing without the K_layers C reduction
+Measured freq 2.026 GHz -> 420.4 FLOPs/cycle/core -> 41.05% of peak at measured freq
+--- gemm KL=1 kbf=8 layers=1 iters=200 
+Measured freq 2.014 GHz -> 488.8 FLOPs/cycle/core -> 47.73% of peak at measured freq
+--- gemm KL=2 kbf=8 layers=-1 iters=20 
+Autocalculated 14 layers with total size 5.2 GB
+Measured freq 2.069 GHz -> 389.6 FLOPs/cycle/core -> 38.05% of peak at measured freq

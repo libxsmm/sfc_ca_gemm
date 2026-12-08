@@ -1,0 +1,14 @@
+L2-ref beta0 brcount=16 (1 round, K=512), 126 thr: avg 698.4  
+L2-ref beta0 brcount=16 (1 round, K=512), 128 thr: avg 700.8  
+KL3/SNC: no C, A/B SNC-local                    622.3
+KL3/SNC: no C, A/B interleaved                  608.9
+KL3/SNC: no C, no A/B misses                    693.9
+8k KL2 128thr: no C                             616.8
+8k KL2 128thr: no C, no A/B misses              687.8
+L2-ref beta0 brcount=16 (1 round, K=512), 126 thr: avg 700.3  
+L2-ref beta0 brcount=16 (1 round, K=512), 128 thr: avg 699.2  
+KL3/SNC: no C, A/B SNC-local                    623.4
+KL3/SNC: no C, A/B interleaved                  608.2
+KL3/SNC: no C, no A/B misses                    673.2
+8k KL2 128thr: no C                             616.4
+8k KL2 128thr: no C, no A/B misses              681.3

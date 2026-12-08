@@ -1,0 +1,13 @@
+### microbench (operands in L2 by construction)
+mb: A/B in L2, C hot, beta=0                                698.6@1.987  699.0@1.988  698.9@1.988
+mb: A/B in L2, C hot, 8 rounds zero+beta=1                  639.5@1.989  639.7@1.989  639.1@1.988
+mb: A/B in L2, C 1 MB/thread round-trip, beta=1             630.1@1.988  629.8@1.986  630.1@1.987
+mb: A/B 64 fills/call from LLC (shared), C hot, beta0       606.0@1.992  607.4@1.992  605.2@1.991
+### GEMM ladder
+gemm: A/B in L2 (AB sink), C hot (C sink), beta=0           690.6@1.950  691.2@1.948  674.1@1.950
+gemm: A/B in L2 (AB sink), C hot (C sink), beta=1           344.9@1.947  644.9@1.953  643.4@1.950
+gemm: A/B in L2 (AB sink), real C                           601.7@1.987  604.7@1.988  604.1@1.989
+gemm: real A/B, C hot (C sink), beta=0                      583.1@1.991  582.3@1.991  583.0@1.991
+gemm: real A/B, C hot (C sink), beta=1                      541.5@1.990  541.2@1.988  541.4@1.990
+gemm: real (A/B real, C real)                               520.3@1.991  520.3@1.992  520.5@1.991
+gemm: real, streamB=0                                       535.9@1.991  535.7@1.991  535.3@1.991

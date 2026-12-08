@@ -1,0 +1,325 @@
+# started on Mon Dec  7 16:21:51 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0       12      3,719,998,823      unc_m_cas_count_sch0.rd                                                 (33.31%)
+S0       12      1,666,887,200      unc_m_cas_count_sch0.wr                                                 (50.00%)
+S0       12      3,701,761,247      unc_m_cas_count_sch1.rd                                                 (50.00%)
+S0       12      1,637,084,757      unc_m_cas_count_sch1.wr                                                 (66.60%)
+S0       12      6,669,707,026      unc_b2cmi_directory_lookup.any                                        
+S0       12                  0      unc_b2cmi_directory_update.any                                        
+S0       12      5,717,634,397      unc_b2cmi_direct2core_taken                                           
+S0       12                  0      unc_b2cmi_directory_hit.dirty                                         
+S0      256 14,404,770,298,950      slots                                                                   (17.92%)
+S0      256  2,643,510,892,591      topdown-retiring                 #      0.0 %  tma_data_sharing         (17.92%)
+S0      256    410,785,824,420      topdown-fe-bound                                                        (17.92%)
+S0      256  5,678,473,058,086      topdown-mem-bound                                                       (17.92%)
+S0      256 11,255,876,845,864      topdown-be-bound                                                        (17.92%)
+S0      256     59,517,493,115      topdown-bad-spec                                                        (17.92%)
+S0      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_NO_FWD:R                                      
+S0      256        769,293,603      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HIT_WITH_FWD                                        (17.93%)
+S0      256    484,899,619,345      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (17.94%)
+S0      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD:R                                      
+S0      256        100,937,353      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD                                        (17.95%)
+S0      256          1,427,457      MEM_LOAD_L3_HIT_RETIRED.XSNP_NO_FWD                                        (12.84%)
+S0      256      6,031,613,748      MEM_LOAD_RETIRED.FB_HIT                                                 (10.28%)
+S0      256     44,350,942,428      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (10.27%)
+S0      256         16,826,563      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HITM                                        (10.27%)
+S0      256  2,215,888,380,981      CPU_CLK_UNHALTED.REF_TSC                                                (12.84%)
+S0      256  2,467,381,163,131      CPU_CLK_UNHALTED.THREAD                                                 (15.41%)
+S0      256     59,715,794,367      MEM_LOAD_RETIRED.L1_MISS                                                (15.40%)
+S0      256  4,410,637,825,782      msr/tsc/                                                              
+S0      256     13,316,228,890      duration_time                                                         
+S0      256 14,409,966,995,929      slots                                                                   (2.56%)
+S0      256  2,137,553,860,342      topdown-retiring                 #     82.1 %  tma_backend_bound      
+S0      256                                                   #     36.9 %  tma_core_bound         
+S0      256                                                   #     45.1 %  tma_memory_bound       
+S0      256                                                   #      1.8 %  tma_dram_bound         
+S0      256                                                   #     17.9 %  tma_l3_bound           
+S0      256                                                   #      0.0 %  tma_contested_accesses   (2.56%)
+S0      256        785,849,907      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HIT_WITH_FWD                                        (5.13%)
+S0      256    484,577,695,956      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (7.69%)
+S0      256    436,962,718,005      topdown-fe-bound                                                        (2.56%)
+S0      256        101,531,000      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD                                        (10.25%)
+S0      256  6,490,282,292,629      topdown-mem-bound                                                       (2.56%)
+S0      256 11,798,672,299,487      topdown-be-bound                                                        (2.56%)
+S0      256      6,045,668,531      MEM_LOAD_RETIRED.FB_HIT                                                 (12.82%)
+S0      256     44,520,910,451      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (10.25%)
+S0      256            323,939      MEM_LOAD_L3_HIT_RETIRED.XSNP_MISS                                        (10.25%)
+S0      256         16,966,917      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HITM                                        (10.25%)
+S0      256  2,214,613,685,775      CPU_CLK_UNHALTED.REF_TSC                                                (12.81%)
+S0      256  2,463,127,987,735      CPU_CLK_UNHALTED.THREAD                                                 (15.37%)
+S0      256     59,781,981,204      MEM_LOAD_RETIRED.L1_MISS                                                (15.37%)
+S0      256  4,410,608,755,312      msr/tsc/                                                              
+S0      256      4,182,315,332      topdown-bad-spec                                                        (2.56%)
+S0      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD:R                                      
+S0      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_MISS:R                                      
+S0      256     13,316,984,938      duration_time                                                         
+S0      256 14,407,701,748,606      slots                                                                   (17.93%)
+S0      256  2,690,754,178,181      topdown-retiring                 #      0.0 %  tma_l3_hit_latency       (17.93%)
+S0      256    483,606,394,398      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (17.93%)
+S0      256    322,355,099,320      topdown-fe-bound                                                        (17.93%)
+S0      256        836,333,702      MEM_LOAD_RETIRED.L3_HIT                                                 (17.93%)
+S0      256  5,625,804,164,329      topdown-mem-bound                                                       (17.93%)
+S0      256 11,238,520,923,996      topdown-be-bound                                                        (17.93%)
+S0      256      6,043,651,155      MEM_LOAD_RETIRED.FB_HIT                                                 (17.93%)
+S0      256     43,514,537,838      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (12.80%)
+S0      256  2,215,045,196,575      CPU_CLK_UNHALTED.REF_TSC                                                (15.36%)
+S0      256  2,461,458,933,288      CPU_CLK_UNHALTED.THREAD                                                 (17.92%)
+S0      256     59,906,491,379      MEM_LOAD_RETIRED.L1_MISS                                                (15.36%)
+S0      256  4,410,588,270,450      msr/tsc/                                                              
+S0      256      5,501,376,739      topdown-bad-spec                                                        (17.93%)
+S0      256      <not counted>      MEM_LOAD_RETIRED.L3_HIT:R                                             
+S0      256     13,317,622,648      duration_time                                                         
+S0      256 14,416,656,665,816      slots                                                                   (2.57%)
+S0      256  2,143,880,973,580      topdown-retiring                 #      6.4 %  tma_sq_full              (2.57%)
+S0      256    483,949,718,713      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (2.57%)
+S0      256    435,498,199,102      topdown-fe-bound                                                        (2.57%)
+S0      256  6,490,526,543,956      topdown-mem-bound                                                       (2.57%)
+S0      256 11,803,097,226,458      topdown-be-bound                                                        (2.57%)
+S0      256     45,433,699,755      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (2.57%)
+S0      256    145,809,339,950      L1D_PEND_MISS.L2_STALLS                                                 (2.57%)
+S0      256  2,464,846,157,168      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S0      256     11,671,384,294      XQ.FULL_CYCLES                                                          (2.57%)
+S0      256      4,717,271,349      topdown-bad-spec                                                        (2.57%)
+S0      256     13,318,737,361      duration_time                                                         
+S0      256 14,403,041,930,302      slots                                                                   (2.57%)
+S0      256  2,143,055,113,843      topdown-retiring                 #     27.1 %  tma_mem_bandwidth      
+S0      256                                                   #      6.0 %  tma_mem_latency          (2.57%)
+S0      256    427,764,540,897      topdown-fe-bound                                                        (2.57%)
+S0      256  6,447,817,533,204      topdown-mem-bound                                                       (2.57%)
+S0      256    812,726,743,020      OFFCORE_REQUESTS_OUTSTANDING.CYCLES_WITH_DATA_RD                                        (2.57%)
+S0      256 11,801,472,911,467      topdown-be-bound                                                        (2.57%)
+S0      256    665,026,916,845      cpu/OFFCORE_REQUESTS_OUTSTANDING.DATA_RD,cmask=4/                                        (2.57%)
+S0      256     43,611,869,675      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (2.57%)
+S0      256  2,454,479,331,817      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S0      256      4,173,785,310      topdown-bad-spec                                                        (2.57%)
+S0      256     13,319,428,811      duration_time                                                         
+S0      256 14,401,211,519,214      slots                                                                   (2.57%)
+S0      256  2,133,061,985,731      topdown-retiring                 #     19.6 %  tma_serializing_operation  (2.57%)
+S0      256    480,602,222,834      RESOURCE_STALLS.SCOREBOARD                                              (2.57%)
+S0      256    432,144,677,809      topdown-fe-bound                                                        (2.57%)
+S0      256  6,467,726,486,075      topdown-mem-bound                                                       (2.57%)
+S0      256 11,796,818,444,071      topdown-be-bound                                                        (2.57%)
+S0      256  2,454,692,524,372      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S0      256                  0      CPU_CLK_UNHALTED.C02                                                    (2.57%)
+S0      256      4,207,010,863      topdown-bad-spec                                                        (2.57%)
+S0      256     13,319,912,878      duration_time                                                         
+S0      256 14,391,897,640,755      slots                                                                   (2.57%)
+S0      256  2,127,830,722,553      topdown-retiring                 #     32.7 %  tma_l2_bound             (2.57%)
+S0      256    481,460,007,497      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (2.57%)
+S0      256    440,420,291,656      topdown-fe-bound                                                        (2.57%)
+S0      256  6,487,166,810,364      topdown-mem-bound                                                       (2.57%)
+S0      256 11,792,453,584,657      topdown-be-bound                                                        (2.57%)
+S0      256  1,285,013,606,799      MEMORY_ACTIVITY.STALLS_L1D_MISS                                         (2.57%)
+S0      256  2,453,807,907,319      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S0      256      4,625,486,644      topdown-bad-spec                                                        (2.57%)
+S0      256     13,320,338,517      duration_time                                                         
+S0      256 14,405,838,207,994      slots                                                                   (2.57%)
+S0      256  2,125,906,259,111      topdown-retiring                 #      6.3 %  tma_l1_bound             (2.57%)
+S0      256  1,438,576,023,271      EXE_ACTIVITY.BOUND_ON_LOADS                                             (2.57%)
+S0      256    436,955,217,007      topdown-fe-bound                                                        (2.57%)
+S0      256  6,468,031,392,730      topdown-mem-bound                                                       (2.57%)
+S0      256 11,807,469,171,583      topdown-be-bound                                                        (2.57%)
+S0      256  1,282,910,570,019      MEMORY_ACTIVITY.STALLS_L1D_MISS                                         (2.57%)
+S0      256  2,456,769,392,849      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S0      256      4,085,080,814      topdown-bad-spec                                                        (2.57%)
+S0      256     13,320,664,061      duration_time                                                         
+S0      256 14,413,009,565,007      slots                                                                   (2.56%)
+S0      256  2,141,052,571,429      topdown-retiring                 #     31.2 %  tma_amx_busy             (2.56%)
+S0      256    437,369,924,098      topdown-fe-bound                                                        (2.56%)
+S0      256    749,586,927,642      EXE.AMX_BUSY                                                            (2.56%)
+S0      256  6,473,744,435,975      topdown-mem-bound                                                       (2.56%)
+S0      256 11,803,990,440,753      topdown-be-bound                                                        (2.56%)
+S0      256  2,403,805,173,481      CPU_CLK_UNHALTED.DISTRIBUTED                                            (2.56%)
+S0      256      4,576,756,141      topdown-bad-spec                                                        (2.56%)
+S0      256     13,320,883,446      duration_time                                                         
+S0      256 14,408,249,002,153      slots                                                                   (2.56%)
+S0      256  2,132,313,976,389      topdown-retiring                 #      0.1 %  tma_store_bound          (2.56%)
+S0      256    438,179,199,205      topdown-fe-bound                                                        (2.56%)
+S0      256      1,641,227,642      EXE_ACTIVITY.BOUND_ON_STORES                                            (2.56%)
+S0      256  6,489,796,476,274      topdown-mem-bound                                                       (2.56%)
+S0      256 11,803,993,408,717      topdown-be-bound                                                        (2.56%)
+S0      256  2,459,457,628,646      CPU_CLK_UNHALTED.THREAD                                                 (2.56%)
+S0      256      4,217,710,119      topdown-bad-spec                                                        (2.56%)
+S0      256     13,321,002,485      duration_time                                                         
+S0      256 14,414,655,100,200      TOPDOWN.SLOTS                    #      3.1 %  tma_frontend_bound     
+S0      256                                                   #      0.0 %  tma_bad_speculation      (2.56%)
+S0      256  2,122,324,504,415      topdown-retiring                                                        (2.56%)
+S0      256    439,690,994,260      topdown-fe-bound                                                        (2.56%)
+S0      256        798,125,821      INT_MISC.UOP_DROPPING                                                   (2.56%)
+S0      256 11,813,427,729,540      topdown-be-bound                                                        (2.56%)
+S0      256      4,298,453,108      topdown-bad-spec                                                        (2.56%)
+S0      256     13,321,056,038      duration_time                                                         
+S0      256 14,418,393,036,053      slots                                                                   (2.56%)
+S0      256  2,134,333,334,355      topdown-retiring                 #     14.8 %  tma_retiring             (2.56%)
+S0      256    440,370,598,460      topdown-fe-bound                                                        (2.56%)
+S0      256    849,615,267,555      topdown-heavy-ops                                                       (2.56%)
+S0      256 11,807,960,657,720      topdown-be-bound                                                        (2.56%)
+S0      256      4,274,537,473      topdown-bad-spec                                                        (2.56%)
+S0      256     13,321,084,404      duration_time                                                         
+S0       12      1,631,352,549      UNC_M_CAS_COUNT_SCH1.WR          #  16101.3 MB/s  memory_bandwidth_write  (50.00%)
+S0       12      1,643,744,861      UNC_M_CAS_COUNT_SCH0.WR                                                 (50.00%)
+S0      256     13,321,122,064      duration_time                                                         
+S0       12      3,715,346,971      UNC_M_CAS_COUNT_SCH0.RD          #  36453.8 MB/s  memory_bandwidth_read  (33.40%)
+S0       12      3,699,584,757      UNC_M_CAS_COUNT_SCH1.RD                                                 (33.40%)
+S0      256     13,321,143,263      duration_time                                                         
+S0        1     18,107,996,816      uncore_cha_0/event=0x1/          #     1.39 tma_info_system_uncore_frequency
+S0      256     13,321,149,072      duration_time                                                         
+S1       12         33,358,029      unc_m_cas_count_sch0.rd                                                 (33.50%)
+S1       12         28,320,129      unc_m_cas_count_sch0.wr                                                 (48.60%)
+S1       12         33,197,972      unc_m_cas_count_sch1.rd                                                 (51.28%)
+S1       12         28,226,282      unc_m_cas_count_sch1.wr                                                 (66.70%)
+S1       12          5,134,277      unc_b2cmi_directory_lookup.any                                        
+S1       12                  0      unc_b2cmi_directory_update.any                                        
+S1       12            498,280      unc_b2cmi_direct2core_taken                                           
+S1       12                  0      unc_b2cmi_directory_hit.dirty                                         
+S1      256  1,365,632,053,242      slots                                                                   (17.91%)
+S1      256     61,796,546,362      topdown-retiring                 #      0.0 %  tma_data_sharing         (17.91%)
+S1      256    715,277,026,933      topdown-fe-bound                                                        (17.91%)
+S1      256    281,249,006,190      topdown-mem-bound                                                       (17.91%)
+S1      256    594,220,470,413      topdown-be-bound                                                        (17.91%)
+S1      256     31,797,864,734      topdown-bad-spec                                                        (17.91%)
+S1      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_NO_FWD:R                                      
+S1      256            218,799      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HIT_WITH_FWD                                        (17.92%)
+S1      256    108,182,188,025      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (17.93%)
+S1      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD:R                                      
+S1      256          1,019,022      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD                                        (17.94%)
+S1      256            347,997      MEM_LOAD_L3_HIT_RETIRED.XSNP_NO_FWD                                        (12.84%)
+S1      256        254,899,455      MEM_LOAD_RETIRED.FB_HIT                                                 (10.28%)
+S1      256        991,134,471      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (10.28%)
+S1      256          1,145,656      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HITM                                        (10.28%)
+S1      256    249,635,475,167      CPU_CLK_UNHALTED.REF_TSC                                                (12.84%)
+S1      256    393,883,747,177      CPU_CLK_UNHALTED.THREAD                                                 (15.41%)
+S1      256        288,844,019      MEM_LOAD_RETIRED.L1_MISS                                                (15.41%)
+S1      256  4,394,556,394,200      msr/tsc/                                                              
+S1      256  1,374,362,040,735      slots                                                                   (2.57%)
+S1      256     32,604,425,581      topdown-retiring                 #     39.2 %  tma_backend_bound      
+S1      256                                                   #     25.7 %  tma_core_bound         
+S1      256                                                   #     13.5 %  tma_memory_bound       
+S1      256                                                   #      0.3 %  tma_dram_bound         
+S1      256                                                   #     27.0 %  tma_l3_bound           
+S1      256                                                   #      0.0 %  tma_contested_accesses   (2.57%)
+S1      256            194,463      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HIT_WITH_FWD                                        (5.13%)
+S1      256    107,318,136,651      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (7.69%)
+S1      256    787,066,447,053      topdown-fe-bound                                                        (2.57%)
+S1      256            924,144      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD                                        (10.26%)
+S1      256    188,440,755,669      topdown-mem-bound                                                       (2.57%)
+S1      256    547,081,540,674      topdown-be-bound                                                        (2.57%)
+S1      256        250,903,652      MEM_LOAD_RETIRED.FB_HIT                                                 (12.82%)
+S1      256        983,712,183      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (10.26%)
+S1      256          1,338,030      MEM_LOAD_L3_HIT_RETIRED.XSNP_MISS                                        (10.26%)
+S1      256          1,158,144      OCR.DEMAND_DATA_RD.L3_HIT.SNOOP_HITM                                        (10.25%)
+S1      256    249,042,758,935      CPU_CLK_UNHALTED.REF_TSC                                                (12.81%)
+S1      256    393,182,424,339      CPU_CLK_UNHALTED.THREAD                                                 (15.37%)
+S1      256        288,254,071      MEM_LOAD_RETIRED.L1_MISS                                                (15.37%)
+S1      256  4,394,539,148,414      msr/tsc/                                                              
+S1      256     29,131,375,459      topdown-bad-spec                                                        (2.57%)
+S1      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_FWD:R                                      
+S1      256      <not counted>      MEM_LOAD_L3_HIT_RETIRED.XSNP_MISS:R                                      
+S1      256  1,365,418,124,770      slots                                                                   (17.92%)
+S1      256     33,771,944,096      topdown-retiring                 #      0.0 %  tma_l3_hit_latency       (17.92%)
+S1      256    107,201,695,342      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (17.92%)
+S1      256    768,162,460,526      topdown-fe-bound                                                        (17.92%)
+S1      256        136,215,952      MEM_LOAD_RETIRED.L3_HIT                                                 (17.91%)
+S1      256    226,116,431,044      topdown-mem-bound                                                       (17.92%)
+S1      256    546,237,285,792      topdown-be-bound                                                        (17.92%)
+S1      256        254,109,165      MEM_LOAD_RETIRED.FB_HIT                                                 (17.91%)
+S1      256        991,058,102      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (12.79%)
+S1      256    247,573,348,117      CPU_CLK_UNHALTED.REF_TSC                                                (15.34%)
+S1      256    391,289,803,672      CPU_CLK_UNHALTED.THREAD                                                 (17.90%)
+S1      256        287,746,323      MEM_LOAD_RETIRED.L1_MISS                                                (15.34%)
+S1      256  4,394,526,664,928      msr/tsc/                                                              
+S1      256     30,002,841,222      topdown-bad-spec                                                        (17.92%)
+S1      256      <not counted>      MEM_LOAD_RETIRED.L3_HIT:R                                             
+S1      256  1,372,333,333,469      slots                                                                   (2.57%)
+S1      256     32,985,254,143      topdown-retiring                 #     10.6 %  tma_sq_full              (2.57%)
+S1      256    107,623,918,161      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (2.57%)
+S1      256    783,356,236,240      topdown-fe-bound                                                        (2.57%)
+S1      256    187,280,614,711      topdown-mem-bound                                                       (2.57%)
+S1      256    544,938,133,633      topdown-be-bound                                                        (2.57%)
+S1      256        976,305,856      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (2.57%)
+S1      256         13,290,892      L1D_PEND_MISS.L2_STALLS                                                 (2.57%)
+S1      256    392,239,201,303      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256     41,403,053,961      XQ.FULL_CYCLES                                                          (2.57%)
+S1      256     29,505,961,884      topdown-bad-spec                                                        (2.57%)
+S1      256  1,399,139,224,236      slots                                                                   (2.57%)
+S1      256     32,905,295,428      topdown-retiring                 #     10.1 %  tma_mem_bandwidth      
+S1      256                                                   #     21.3 %  tma_mem_latency          (2.57%)
+S1      256    793,328,472,932      topdown-fe-bound                                                        (2.57%)
+S1      256    187,505,054,797      topdown-mem-bound                                                       (2.57%)
+S1      256    125,687,938,120      OFFCORE_REQUESTS_OUTSTANDING.CYCLES_WITH_DATA_RD                                        (2.57%)
+S1      256    566,026,090,476      topdown-be-bound                                                        (2.57%)
+S1      256     40,532,868,424      cpu/OFFCORE_REQUESTS_OUTSTANDING.DATA_RD,cmask=4/                                        (2.57%)
+S1      256        904,245,701      MEMORY_ACTIVITY.STALLS_L3_MISS                                          (2.57%)
+S1      256    399,776,006,528      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256     30,116,713,345      topdown-bad-spec                                                        (2.57%)
+S1      256  1,388,386,865,627      slots                                                                   (2.57%)
+S1      256     32,934,775,051      topdown-retiring                 #     30.1 %  tma_serializing_operation  (2.57%)
+S1      256    119,685,479,950      RESOURCE_STALLS.SCOREBOARD                                              (2.57%)
+S1      256    793,048,765,839      topdown-fe-bound                                                        (2.57%)
+S1      256    184,914,844,521      topdown-mem-bound                                                       (2.57%)
+S1      256    552,836,743,505      topdown-be-bound                                                        (2.57%)
+S1      256    397,504,906,175      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256                  0      CPU_CLK_UNHALTED.C02                                                    (2.57%)
+S1      256     29,844,130,263      topdown-bad-spec                                                        (2.57%)
+S1      256  1,382,126,099,304      slots                                                                   (2.57%)
+S1      256     32,642,269,717      topdown-retiring                 #      0.9 %  tma_l2_bound             (2.57%)
+S1      256    106,748,014,155      MEMORY_ACTIVITY.STALLS_L2_MISS                                          (2.57%)
+S1      256    792,359,689,547      topdown-fe-bound                                                        (2.57%)
+S1      256    184,376,800,135      topdown-mem-bound                                                       (2.57%)
+S1      256    550,077,993,159      topdown-be-bound                                                        (2.57%)
+S1      256    110,292,503,487      MEMORY_ACTIVITY.STALLS_L1D_MISS                                         (2.57%)
+S1      256    396,394,925,807      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256     29,911,837,023      topdown-bad-spec                                                        (2.57%)
+S1      256  1,383,394,525,014      slots                                                                   (2.57%)
+S1      256     32,421,225,881      topdown-retiring                 #      7.6 %  tma_l1_bound             (2.57%)
+S1      256    140,571,930,935      EXE_ACTIVITY.BOUND_ON_LOADS                                             (2.57%)
+S1      256    791,759,005,332      topdown-fe-bound                                                        (2.57%)
+S1      256    188,730,088,966      topdown-mem-bound                                                       (2.57%)
+S1      256    553,367,661,374      topdown-be-bound                                                        (2.57%)
+S1      256    110,302,632,038      MEMORY_ACTIVITY.STALLS_L1D_MISS                                         (2.57%)
+S1      256    395,998,045,476      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256     29,609,878,424      topdown-bad-spec                                                        (2.57%)
+S1      256  1,385,072,496,654      slots                                                                   (2.57%)
+S1      256     32,643,968,071      topdown-retiring                 #      0.0 %  tma_amx_busy             (2.57%)
+S1      256    792,912,089,053      topdown-fe-bound                                                        (2.57%)
+S1      256                  0      EXE.AMX_BUSY                                                            (2.57%)
+S1      256    184,577,087,821      topdown-mem-bound                                                       (2.57%)
+S1      256    553,557,333,218      topdown-be-bound                                                        (2.57%)
+S1      256    230,932,058,908      CPU_CLK_UNHALTED.DISTRIBUTED                                            (2.57%)
+S1      256     29,660,678,089      topdown-bad-spec                                                        (2.57%)
+S1      256  1,398,075,777,097      slots                                                                   (2.57%)
+S1      256     32,647,567,708      topdown-retiring                 #      0.2 %  tma_store_bound          (2.57%)
+S1      256    799,293,970,924      topdown-fe-bound                                                        (2.57%)
+S1      256        988,424,595      EXE_ACTIVITY.BOUND_ON_STORES                                            (2.57%)
+S1      256    189,473,225,189      topdown-mem-bound                                                       (2.57%)
+S1      256    561,246,524,653      topdown-be-bound                                                        (2.57%)
+S1      256    400,206,204,387      CPU_CLK_UNHALTED.THREAD                                                 (2.57%)
+S1      256     29,681,343,955      topdown-bad-spec                                                        (2.57%)
+S1      256  1,397,627,302,771      TOPDOWN.SLOTS                    #     56.3 %  tma_frontend_bound     
+S1      256                                                   #      2.1 %  tma_bad_speculation      (2.57%)
+S1      256     32,625,304,377      topdown-retiring                                                        (2.57%)
+S1      256    801,419,503,325      topdown-fe-bound                                                        (2.57%)
+S1      256        561,718,465      INT_MISC.UOP_DROPPING                                                   (2.57%)
+S1      256    558,333,691,388      topdown-be-bound                                                        (2.57%)
+S1      256     29,945,425,979      topdown-bad-spec                                                        (2.57%)
+S1      256  1,386,979,020,635      slots                                                                   (2.57%)
+S1      256     32,829,272,747      topdown-retiring                 #      2.3 %  tma_retiring             (2.57%)
+S1      256    806,435,778,223      topdown-fe-bound                                                        (2.57%)
+S1      256     18,325,388,601      topdown-heavy-ops                                                       (2.57%)
+S1      256    546,445,194,280      topdown-be-bound                                                        (2.57%)
+S1      256     30,288,383,953      topdown-bad-spec                                                        (2.57%)
+S1       12         28,291,595      UNC_M_CAS_COUNT_SCH1.WR          #    278.9 MB/s  memory_bandwidth_write  (51.41%)
+S1       12         28,439,602      UNC_M_CAS_COUNT_SCH0.WR                                                 (51.41%)
+S1       12         33,457,114      UNC_M_CAS_COUNT_SCH0.RD          #    328.7 MB/s  memory_bandwidth_read  (33.30%)
+S1       12         33,399,287      UNC_M_CAS_COUNT_SCH1.RD                                                 (33.30%)
+S1        1      7,134,180,088      uncore_cha_0/event=0x1/          #     0.55 tma_info_system_uncore_frequency
+
+      13.018004778 seconds time elapsed
+
+Some events weren't counted. Try disabling the NMI watchdog:
+	echo 0 > /proc/sys/kernel/nmi_watchdog
+	perf stat ...
+	echo 1 > /proc/sys/kernel/nmi_watchdog

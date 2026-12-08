@@ -1,0 +1,38 @@
+# started on Mon Dec  7 16:20:01 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256  4,611,140,230,839      cycles                                                                  (71.42%)
+S0      256        100,381,079      mem_load_l3_hit_retired.xsnp_fwd                                        (71.43%)
+S0      256          1,596,220      mem_load_l3_hit_retired.xsnp_no_fwd                                        (71.43%)
+S0      256            398,766      mem_load_l3_hit_retired.xsnp_miss                                        (71.43%)
+S0      256        818,190,567      mem_load_l3_hit_retired.xsnp_none                                        (71.43%)
+S0      256      3,053,603,778      mem_load_retired.l2_miss                                                (57.14%)
+S0      256      2,135,053,774      mem_load_retired.l3_miss                                                (57.14%)
+S0      126      6,398,731,477      unc_cha_requests.reads_local                                            (50.33%)
+S0      126            140,446      unc_cha_requests.reads_remote                                           (50.09%)
+S0      126      3,285,686,184      unc_cha_requests.writes_local                                           (50.04%)
+S0      126          3,460,771      unc_cha_requests.writes_remote                                          (50.27%)
+S0      126     26,276,649,637      unc_cha_tor_inserts.ia_wbmtoi                                           (49.92%)
+S0      126                  0      unc_cha_tor_inserts.ia_itom                                             (50.17%)
+S0      126         66,391,572      unc_cha_tor_inserts.ia_rfo                                              (50.12%)
+S0      126      7,511,224,868      unc_cha_tor_inserts.ia_llcprefdata                                        (49.98%)
+S1      256    454,145,075,690      cycles                                                                  (71.42%)
+S1      256          1,256,058      mem_load_l3_hit_retired.xsnp_fwd                                        (71.43%)
+S1      256            425,793      mem_load_l3_hit_retired.xsnp_no_fwd                                        (71.43%)
+S1      256          2,435,328      mem_load_l3_hit_retired.xsnp_miss                                        (71.43%)
+S1      256        212,503,294      mem_load_l3_hit_retired.xsnp_none                                        (71.43%)
+S1      256        274,536,381      mem_load_retired.l2_miss                                                (57.14%)
+S1      256         60,803,652      mem_load_retired.l3_miss                                                (57.14%)
+S1      126          1,477,954      unc_cha_requests.reads_local                                            (49.18%)
+S1      126          4,187,804      unc_cha_requests.reads_remote                                           (50.07%)
+S1      126              2,252      unc_cha_requests.writes_local                                           (50.98%)
+S1      126            653,861      unc_cha_requests.writes_remote                                          (48.87%)
+S1      126        829,724,354      unc_cha_tor_inserts.ia_wbmtoi                                           (50.89%)
+S1      126                  0      unc_cha_tor_inserts.ia_itom                                             (49.75%)
+S1      126        103,227,831      unc_cha_tor_inserts.ia_rfo                                              (49.41%)
+S1      126              8,955      unc_cha_tor_inserts.ia_llcprefdata                                        (51.01%)
+
+      18.483427638 seconds time elapsed
+

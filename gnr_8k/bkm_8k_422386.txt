@@ -1,0 +1,207 @@
+Run at Mon Dec  7 03:24:25 PM PST 2026
+e67c305 README BKM for round-major layout and C grouping; bkm_sfc_ca_gemm.sh launcher
+aecc19604 Select/blend TPP: I8/I16/I32/I64 data types with bitmask selector (#839) (#1131)
+available: 6 nodes (0-5)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297
+node 0 size: 257534 MB
+node 0 free: 256514 MB
+node 1 cpus: 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340
+node 1 size: 258025 MB
+node 1 free: 256611 MB
+node 2 cpus: 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383
+getconf LEVEL3_CACHE_SIZE=528482304
+Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
+L3 cache:                             1008 MiB (2 instances)
+#### Correctness: 2k^3 kbf=4 with/without C grouping
+L2 abs.error  : 0.229567196041953969221083
+L2 rel.error  : 4831.772180493564519565552473
+Linf abs.error: 0.000976562500000000000000
+Linf rel.error: 4501.068965517240940243937075
+Check-norm    : 0.002971491232530531004241
+MEASURE 22013.53 SFC_CA_GEMM_2048_2048_2048_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 10.543 GHz -> 16.3 FLOPs/cycle/core -> 0.80% of peak at measured freq
+C grouping: all 4 K rounds per group of 256 tasks (0.5 MiB of C), barrier on
+L2 abs.error  : 0.229567196041953969221083
+L2 rel.error  : 4831.772180493564519565552473
+Linf abs.error: 0.000976562500000000000000
+Linf rel.error: 4501.068965517240940243937075
+Check-norm    : 0.002971491232530531004241
+MEASURE 7253.95 SFC_CA_GEMM_2048_2048_2048_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 5.239 GHz -> 10.8 FLOPs/cycle/core -> 0.53% of peak at measured freq
+#### BKM launcher as documented (numactl -m 0)
+BKM: kbf=8 C_GROUP=0 (C 128 MiB, LLC 504 MiB), 128 cores
+MEASURE 59482.23 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.174 GHz -> 213.8 FLOPs/cycle/core -> 10.44% of peak at measured freq
+#### Reference: previous best (KL=2 kbf=8, round-major, PF_C) and paper cfg (KL=4 kbf=1, legacy)
+=== prev_best numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+MEASURE 100373.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.063 GHz -> 380.2 FLOPs/cycle/core -> 18.56% of peak at measured freq
+=== paper numa=il KL=4 kbf=1 RM=0 PF_C=0 C_GROUP=0 LAYERED=0
+MEASURE 98586.55 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.129 GHz -> 361.8 FLOPs/cycle/core -> 17.67% of peak at measured freq
+#### BKM vanilla, -m 0 vs interleave
+=== bkm numa=m0 KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+MEASURE 55865.42 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.133 GHz -> 204.6 FLOPs/cycle/core -> 9.99% of peak at measured freq
+=== bkm numa=il KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+MEASURE 81454.04 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.040 GHz -> 312.0 FLOPs/cycle/core -> 15.23% of peak at measured freq
+=== bkm numa=m0 KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+MEASURE 59315.02 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.176 GHz -> 212.9 FLOPs/cycle/core -> 10.40% of peak at measured freq
+=== bkm numa=il KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+MEASURE 87576.79 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.021 GHz -> 338.5 FLOPs/cycle/core -> 16.53% of peak at measured freq
+=== bkm numa=m0 KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+MEASURE 61397.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.166 GHz -> 221.4 FLOPs/cycle/core -> 10.81% of peak at measured freq
+=== bkm numa=il KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=0 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+MEASURE 87722.27 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.021 GHz -> 339.2 FLOPs/cycle/core -> 16.56% of peak at measured freq
+#### C grouping sweep (KL=1, interleave)
+=== cgroup numa=il KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=4096 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 4096 tasks (8.0 MiB of C), barrier on
+MEASURE 40371.05 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.101 GHz -> 150.1 FLOPs/cycle/core -> 7.33% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=8192 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 8192 tasks (16.0 MiB of C), barrier on
+MEASURE 41679.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.100 GHz -> 155.0 FLOPs/cycle/core -> 7.57% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=16384 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 16384 tasks (32.0 MiB of C), barrier on
+MEASURE 54332.88 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.093 GHz -> 202.8 FLOPs/cycle/core -> 9.90% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=4 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 56313.48 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.080 GHz -> 211.6 FLOPs/cycle/core -> 10.33% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=4096 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 4096 tasks (8.0 MiB of C), barrier on
+MEASURE 36729.22 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.065 GHz -> 138.9 FLOPs/cycle/core -> 6.78% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=8192 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 8192 tasks (16.0 MiB of C), barrier on
+MEASURE 41100.16 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.073 GHz -> 154.9 FLOPs/cycle/core -> 7.56% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=16384 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 16384 tasks (32.0 MiB of C), barrier on
+MEASURE 53367.91 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.089 GHz -> 199.6 FLOPs/cycle/core -> 9.75% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 57534.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.084 GHz -> 215.7 FLOPs/cycle/core -> 10.53% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=4096 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 16 K rounds per group of 4096 tasks (8.0 MiB of C), barrier on
+MEASURE 34700.21 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.111 GHz -> 128.4 FLOPs/cycle/core -> 6.27% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=8192 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 16 K rounds per group of 8192 tasks (16.0 MiB of C), barrier on
+MEASURE 38663.72 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.065 GHz -> 146.3 FLOPs/cycle/core -> 7.14% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=16384 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 16 K rounds per group of 16384 tasks (32.0 MiB of C), barrier on
+MEASURE 52970 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.064 GHz -> 200.5 FLOPs/cycle/core -> 9.79% of peak at measured freq
+=== cgroup numa=il KL=1 kbf=16 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 16 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 56939.92 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf16_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.073 GHz -> 214.6 FLOPs/cycle/core -> 10.48% of peak at measured freq
+#### C grouping with KL=2 (flat and layered)
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=8192 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 8192 tasks (16.0 MiB of C), barrier on
+MEASURE 41803.85 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.102 GHz -> 155.4 FLOPs/cycle/core -> 7.59% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=8192 LAYERED=1
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 8192 tasks (16.0 MiB of C), layers interleaved, barrier on
+MEASURE 55349.61 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.102 GHz -> 205.7 FLOPs/cycle/core -> 10.04% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=16384 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 16384 tasks (32.0 MiB of C), barrier on
+MEASURE 53612.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.093 GHz -> 200.1 FLOPs/cycle/core -> 9.77% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=16384 LAYERED=1
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 16384 tasks (32.0 MiB of C), layers interleaved, barrier on
+MEASURE 59990.38 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.099 GHz -> 223.3 FLOPs/cycle/core -> 10.90% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 55131.37 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.125 GHz -> 202.7 FLOPs/cycle/core -> 9.90% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=4 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+C grouping: all 4 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 77560.33 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 289.6 FLOPs/cycle/core -> 14.14% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=8192 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 8192 tasks (16.0 MiB of C), barrier on
+MEASURE 38884.67 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 145.2 FLOPs/cycle/core -> 7.09% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=8192 LAYERED=1
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 8192 tasks (16.0 MiB of C), layers interleaved, barrier on
+MEASURE 53082.5 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.081 GHz -> 199.3 FLOPs/cycle/core -> 9.73% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=16384 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 16384 tasks (32.0 MiB of C), barrier on
+MEASURE 51857.41 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.088 GHz -> 194.0 FLOPs/cycle/core -> 9.47% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=16384 LAYERED=1
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 16384 tasks (32.0 MiB of C), layers interleaved, barrier on
+MEASURE 56222.48 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 209.9 FLOPs/cycle/core -> 10.25% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), barrier on
+MEASURE 53850.75 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.103 GHz -> 200.1 FLOPs/cycle/core -> 9.77% of peak at measured freq
+=== cgroup_kl2 numa=il KL=2 kbf=8 RM=1 PF_C=1 C_GROUP=32768 LAYERED=1
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+C grouping: all 8 K rounds per group of 32768 tasks (64.0 MiB of C), layers interleaved, barrier on
+MEASURE 72376.25 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.078 GHz -> 272.1 FLOPs/cycle/core -> 13.28% of peak at measured freq
+#### Top 15 by GFLOPS
+tag         numa  KL  kbf  rm  pf_c  c_group  layered  gflops    ghz    pct_meas
+prev_best   il    2   8    1   1     0        0        100373.3  2.063  18.56
+paper       il    4   1    0   0     0        0        98586.55  2.129  17.67
+bkm         il    1   16   1   1     0        0        87722.27  2.021  16.56
+bkm         il    1   8    1   1     0        0        87576.79  2.021  16.53
+bkm         il    1   4    1   1     0        0        81454.04  2.040  15.23
+cgroup_kl2  il    2   4    1   1     32768    1        77560.33  2.092  14.14
+cgroup_kl2  il    2   8    1   1     32768    1        72376.25  2.078  13.28
+bkm         m0    1   16   1   1     0        0        61397.8   2.166  10.81
+cgroup_kl2  il    2   4    1   1     16384    1        59990.38  2.099  10.90
+bkm         m0    1   8    1   1     0        0        59315.02  2.176  10.40
+cgroup      il    1   8    1   1     32768    0        57534.3   2.084  10.53
+cgroup      il    1   16   1   1     32768    0        56939.92  2.073  10.48
+cgroup      il    1   4    1   1     32768    0        56313.48  2.080  10.33
+cgroup_kl2  il    2   8    1   1     16384    1        56222.48  2.092  10.25
+bkm         m0    1   4    1   1     0        0        55865.42  2.133  9.99
+Done at Mon Dec  7 03:29:40 PM PST 2026

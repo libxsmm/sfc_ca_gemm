@@ -1,0 +1,28 @@
+Recreated from the console output. Turbo and deep C-states off, fused_ccvt_noturbo.sh.
+F/c x3 @GHz, avg, cycles per BRGEMM call (1024 = peak)
+no_turbo=1
+##### Microbenchmark (42 thr, brcount 16)
+MB A/B L2, C hot, beta=0 only            FUSED=0   F/c  698.0  698.5  702.3 @1.988  avg  699.6  cyc/call   1499
+MB A/B L2, C hot, 16 rounds beta=1       FUSED=0   F/c  640.4  640.3  640.6 @1.989  avg  640.4  cyc/call   1637
+MB A/B L2, C 1536 tiles round trip       FUSED=0   F/c  611.6  611.4  612.2 @1.988  avg  611.7  cyc/call   1714
+MB A/B L1 (1 pair), C hot, 16 rds beta=1 FUSED=0   F/c  644.6  643.6  644.0 @1.988  avg  644.1  cyc/call   1628
+MB A/B L2, C hot, beta=0 only            FUSED=1   F/c  698.5  699.1  698.0 @1.988  avg  698.5  cyc/call   1501
+MB A/B L2, C hot, 16 rounds beta=1       FUSED=1   F/c  660.9  661.6  661.6 @1.988  avg  661.4  cyc/call   1585
+MB A/B L2, C 1536 tiles round trip       FUSED=1   F/c  628.5  629.0  628.3 @1.987  avg  628.6  cyc/call   1668
+MB A/B L1 (1 pair), C hot, 16 rds beta=1 FUSED=1   F/c  669.0  670.3  668.5 @1.987  avg  669.3  cyc/call   1567
+##### GEMM SNC0 8k KL1 kbf16
+G1 A/B sink, C sink, beta=1    FUSED=0   F/c  656.1  652.9  646.1 @1.989  avg  651.7  cyc/call   1609
+G2 A/B sink, real C            FUSED=0   F/c  584.9  584.8  584.9 @1.990  avg  584.9  cyc/call   1793
+G5 real (PF_C)                 FUSED=0   F/c  502.1  502.0  501.2 @1.991  avg  501.8  cyc/call   2090
+G6 real, no PF_C               FUSED=0   F/c  509.3  510.0  509.9 @1.992  avg  509.7  cyc/call   2057
+best: sB0 PF_C=0 m2            FUSED=0   F/c  547.5  546.8  547.9 @1.992  avg  547.4  cyc/call   1916
+sB0 PF_C=1 m2                  FUSED=0   F/c  539.6  539.3  540.5 @1.992  avg  539.8  cyc/call   1943
+G1 A/B sink, C sink, beta=1    FUSED=1   F/c  658.8  674.8  638.0 @1.987  avg  657.2  cyc/call   1596
+G2 A/B sink, real C            FUSED=1   F/c  567.7  568.6  560.6 @1.989  avg  565.6  cyc/call   1854
+G5 real (PF_C)                 FUSED=1   F/c  489.3  489.6  489.8 @1.992  avg  489.6  cyc/call   2142
+G6 real, no PF_C               FUSED=1   F/c  514.1  515.5  515.2 @1.992  avg  514.9  cyc/call   2036
+best: sB0 PF_C=0 m2            FUSED=1   F/c  560.6  560.6  560.1 @1.992  avg  560.4  cyc/call   1871
+sB0 PF_C=1 m2                  FUSED=1   F/c  538.4  539.4  538.4 @1.992  avg  538.7  cyc/call   1946
+##### Full socket 8k KL2 kbf8 (128 thr, interleave 0,1,2), sB0
+full KL2 kbf8 sB0 PF_C=1       FUSED=0   F/c  429.3  432.9  433.0 @1.989  avg  431.7  cyc/call   2429
+full KL2 kbf8 sB0 PF_C=1       FUSED=1   F/c  424.2  428.0  427.0 @1.989  avg  426.4  cyc/call   2459

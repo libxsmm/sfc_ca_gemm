@@ -1,0 +1,9 @@
+### A) 3 independent 8192^3 KL=1 kbf=16 problems at once (F/c of 1024)
+memory local: SNC0 522.1  SNC1 522.1  SNC2 523.2
+memory interleave: SNC0 504.4  SNC1 511.2  SNC2 505.3
+### B) one shared 8192x8192x12288 problem on 126 cores (3 x 42), all layers
+KL=1 kbf=24 (A/B shared across dies)                        349.8
+KL=3 kbf=8 (one K-layer per die), A/B interleaved           463.0
+KL=3 kbf=8, A/B slice + C bound to its die                  482.2
+KL=3 kbf=8, A/B slice + C bound, no reduction               481.7
+KL=3 kbf=8, interleaved, no reduction                       484.3

@@ -1,0 +1,15 @@
+uncore_cha format:
+edge event filter_tid inv thresh tid_en umask 
+event=config:0-7 umask=config:8-15,32-63 umask_ext= 
+a_none       no-perf F/c  689.7
+a_none       u1 F/c  512.3
+a_none       u2 F/c  513.3
+a_none       u3 F/c  504.4
+b_ab_only    no-perf F/c  615.2
+b_ab_only    u1 F/c  474.5
+b_ab_only    u2 F/c  476.4
+b_ab_only    u3 F/c  459.4
+c_ab_realC   no-perf F/c  484.1
+c_ab_realC   u1 F/c  378.6
+c_ab_realC   u2 F/c  388.9
+c_ab_realC   u3 F/c  389.1

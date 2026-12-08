@@ -1,0 +1,15 @@
+no_turbo=1
+### 8192^3 KL=1 kbf=16, all layers (F/c of 1024)
+variant                  SNC0alone     3 indep SNC0/SNC1/SNC2     avg3   shared   shared
+                                                                        ms=var     ms=1
+old: PF_C=1 m1              525.2    522.0    522.8    520.7    521.8    388.6    379.9
+PF_C=0 m2                   546.1    536.9    536.7    537.4    537.0    314.5    384.4
+PF_C=0 m1 fused span8       538.3    529.1    529.2    527.2    528.5    386.5    397.3
+PF_C=0 m2 fused span8       562.3    552.4    553.0    553.0    552.8    315.4    398.0
+### 8192^3 KL=2 kbf=8, all layers (F/c of 1024)
+variant                  SNC0alone     3 indep SNC0/SNC1/SNC2     avg3   shared   shared
+                                                                        ms=var     ms=1
+old: PF_C=1 m1              464.2    452.9    451.8    446.3    450.3    426.2    431.7
+PF_C=0 m2                   475.2    454.1    452.8    452.7    453.2    425.8    438.1
+PF_C=0 m1 fused span8       459.6    442.1    438.0    440.5    440.2    436.6    442.7
+PF_C=0 m2 fused span8       492.6    462.0    457.9    460.8    460.2    433.5    433.8

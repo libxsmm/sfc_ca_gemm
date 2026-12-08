@@ -1,0 +1,634 @@
+Run at Mon Nov 30 11:51:27 AM PST 2026
+e20edd1 Round-major A/B layout, C-tile prefetch, reduction fix, oneDNN baseline and model-guided sweep
+available: 6 nodes (0-5)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297
+node 0 size: 257534 MB
+node 0 free: 254470 MB
+node 1 cpus: 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340
+node 1 size: 258025 MB
+node 1 free: 255068 MB
+node 2 cpus: 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383
+node 2 size: 258025 MB
+node 2 free: 254987 MB
+node 3 cpus: 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426
+node 3 size: 258025 MB
+#### Correctness smoke test (2k^3, round-major, PF_C, both reductions)
+L2 abs.error  : 0.229331717430163867232906
+L2 rel.error  : 8353.625722703334758989512920
+Linf abs.error: 0.000976562500000000000000
+Linf rel.error: 7910.517241379310689808335155
+Check-norm    : 0.002968443224616304151886
+MEASURE 12898.3 SFC_CA_GEMM_2048_2048_2048_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 7.190 GHz -> 14.0 FLOPs/cycle/core -> 1.37% of peak at measured freq
+L2 abs.error  : 0.298874722623085620210048
+L2 rel.error  : 3113.758518788348737871274352
+Linf abs.error: 0.001953125000000000000000
+Linf rel.error: 1181.294736842105294272187166
+Check-norm    : 0.003868599840097320177734
+MEASURE 18092.95 SFC_CA_GEMM_2048_2048_2048_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 8.989 GHz -> 15.7 FLOPs/cycle/core -> 1.54% of peak at measured freq
+#### oneDNN matmul baseline
+    14 Sets of GEMMS with sizes  8192 x 8192 x 8192  (M x N x K)  
+##############################################################
+Time is 210.99 ms (72957.67 GFLOPS)
+Effective total GEMM sizes: 5.25 GB
+MEASURE 72957.67 ONEDNN_MATMUL_8192_8192_8192_layout_any_threads128
+Measured freq 2.316 GHz -> 246.2 FLOPs/cycle/core -> 24.04% of peak at measured freq
+#### Paper GNR config (kbf=1 KL=4 ms=2 ns=1), legacy layout vs round-major
+=== paper KL=4 ms=2 ns=1 kbf=1 RM=0 red=default PF_C=0 nts=0
+Time is 154.96 ms (99334.07 GFLOPS)
+MEASURE 99334.07 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.136 GHz -> 363.4 FLOPs/cycle/core -> 35.48% of peak at measured freq
+=== paper KL=4 ms=2 ns=1 kbf=1 RM=0 red=default PF_C=0 nts=1
+Time is 168.5 ms (91356.7 GFLOPS)
+MEASURE 91356.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_1_threads128
+Measured freq 2.154 GHz -> 331.3 FLOPs/cycle/core -> 32.36% of peak at measured freq
+=== paper KL=4 ms=2 ns=1 kbf=1 RM=1 red=default PF_C=0 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 153.4 ms (100344.4 GFLOPS)
+MEASURE 100344.4 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.140 GHz -> 366.4 FLOPs/cycle/core -> 35.78% of peak at measured freq
+=== paper KL=4 ms=2 ns=1 kbf=1 RM=1 red=locks PF_C=0 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 173.22 ms (88863.18 GFLOPS)
+MEASURE 88863.18 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.085 GHz -> 333.0 FLOPs/cycle/core -> 32.52% of peak at measured freq
+#### Sweep (round-major, PF_C=1)
+=== sweep KL=1 ms=1 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (256 K blocks per round contiguous across panels)
+Time is 389 ms (39570.86 GFLOPS)
+MEASURE 39570.86 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.713 GHz -> 114.0 FLOPs/cycle/core -> 11.13% of peak at measured freq
+=== sweep KL=1 ms=1 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 218.97 ms (70297.25 GFLOPS)
+MEASURE 70297.25 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.080 GHz -> 264.0 FLOPs/cycle/core -> 25.78% of peak at measured freq
+=== sweep KL=1 ms=1 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 187.37 ms (82152.42 GFLOPS)
+MEASURE 82152.42 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.044 GHz -> 314.1 FLOPs/cycle/core -> 30.67% of peak at measured freq
+=== sweep KL=1 ms=1 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 174.05 ms (88441.63 GFLOPS)
+MEASURE 88441.63 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.019 GHz -> 342.3 FLOPs/cycle/core -> 33.43% of peak at measured freq
+=== sweep KL=1 ms=2 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (256 K blocks per round contiguous across panels)
+Time is 465.66 ms (33056.35 GFLOPS)
+MEASURE 33056.35 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_1_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.546 GHz -> 101.4 FLOPs/cycle/core -> 9.91% of peak at measured freq
+=== sweep KL=1 ms=2 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 257.38 ms (59806.6 GFLOPS)
+MEASURE 59806.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_1_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.081 GHz -> 224.6 FLOPs/cycle/core -> 21.93% of peak at measured freq
+=== sweep KL=1 ms=2 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 220.2 ms (69905.15 GFLOPS)
+MEASURE 69905.15 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.037 GHz -> 268.2 FLOPs/cycle/core -> 26.19% of peak at measured freq
+=== sweep KL=1 ms=2 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 220.05 ms (69953.69 GFLOPS)
+MEASURE 69953.69 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.074 GHz -> 263.5 FLOPs/cycle/core -> 25.73% of peak at measured freq
+=== sweep KL=1 ms=1 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (256 K blocks per round contiguous across panels)
+Time is 488.37 ms (31519.52 GFLOPS)
+MEASURE 31519.52 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_1_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.544 GHz -> 96.8 FLOPs/cycle/core -> 9.45% of peak at measured freq
+=== sweep KL=1 ms=1 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 252.15 ms (61047.6 GFLOPS)
+MEASURE 61047.6 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_1_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.066 GHz -> 230.9 FLOPs/cycle/core -> 22.55% of peak at measured freq
+=== sweep KL=1 ms=1 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 221.34 ms (69546.21 GFLOPS)
+MEASURE 69546.21 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.046 GHz -> 265.6 FLOPs/cycle/core -> 25.94% of peak at measured freq
+=== sweep KL=1 ms=1 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 211.21 ms (72880.77 GFLOPS)
+MEASURE 72880.77 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.039 GHz -> 279.3 FLOPs/cycle/core -> 27.27% of peak at measured freq
+=== sweep KL=1 ms=2 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (256 K blocks per round contiguous across panels)
+Time is 363.19 ms (42383.05 GFLOPS)
+MEASURE 42383.05 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_1_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.172 GHz -> 152.4 FLOPs/cycle/core -> 14.89% of peak at measured freq
+=== sweep KL=1 ms=2 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 217.32 ms (70831.67 GFLOPS)
+MEASURE 70831.67 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_1_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.063 GHz -> 268.3 FLOPs/cycle/core -> 26.20% of peak at measured freq
+=== sweep KL=1 ms=2 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 188.48 ms (81668.64 GFLOPS)
+MEASURE 81668.64 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_1_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.045 GHz -> 312.0 FLOPs/cycle/core -> 30.47% of peak at measured freq
+=== sweep KL=1 ms=2 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 174.54 ms (88193.54 GFLOPS)
+MEASURE 88193.54 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.021 GHz -> 341.0 FLOPs/cycle/core -> 33.30% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 188.4 ms (81704.14 GFLOPS)
+MEASURE 81704.14 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.098 GHz -> 304.3 FLOPs/cycle/core -> 29.72% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 204.37 ms (75319.03 GFLOPS)
+MEASURE 75319.03 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.106 GHz -> 279.5 FLOPs/cycle/core -> 27.29% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 162.31 ms (94840.96 GFLOPS)
+MEASURE 94840.96 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.073 GHz -> 357.4 FLOPs/cycle/core -> 34.90% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 193.77 ms (79441.2 GFLOPS)
+MEASURE 79441.2 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.072 GHz -> 299.5 FLOPs/cycle/core -> 29.25% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 157.35 ms (97827.15 GFLOPS)
+MEASURE 97827.15 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.066 GHz -> 369.8 FLOPs/cycle/core -> 36.12% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 214.15 ms (71879.87 GFLOPS)
+MEASURE 71879.87 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 268.5 FLOPs/cycle/core -> 26.22% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 149.6 ms (102896.2 GFLOPS)
+MEASURE 102896.2 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.063 GHz -> 389.7 FLOPs/cycle/core -> 38.06% of peak at measured freq
+=== sweep KL=2 ms=1 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 240.85 ms (63911.06 GFLOPS)
+MEASURE 63911.06 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.165 GHz -> 230.6 FLOPs/cycle/core -> 22.52% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 205.92 ms (74752.19 GFLOPS)
+MEASURE 74752.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.116 GHz -> 275.9 FLOPs/cycle/core -> 26.95% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 219.95 ms (69985.17 GFLOPS)
+MEASURE 69985.17 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.079 GHz -> 263.0 FLOPs/cycle/core -> 25.68% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 169.86 ms (90624.31 GFLOPS)
+MEASURE 90624.31 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.086 GHz -> 339.5 FLOPs/cycle/core -> 33.15% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 201.72 ms (76308.64 GFLOPS)
+MEASURE 76308.64 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.078 GHz -> 286.8 FLOPs/cycle/core -> 28.01% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 160.6 ms (95846.04 GFLOPS)
+MEASURE 95846.04 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.076 GHz -> 360.7 FLOPs/cycle/core -> 35.22% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 219.21 ms (70219.58 GFLOPS)
+MEASURE 70219.58 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.090 GHz -> 262.5 FLOPs/cycle/core -> 25.64% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 152.48 ms (100953.3 GFLOPS)
+MEASURE 100953.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.067 GHz -> 381.6 FLOPs/cycle/core -> 37.26% of peak at measured freq
+=== sweep KL=2 ms=2 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 245.68 ms (62655.28 GFLOPS)
+MEASURE 62655.28 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.173 GHz -> 225.3 FLOPs/cycle/core -> 22.00% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 201.31 ms (76465.53 GFLOPS)
+MEASURE 76465.53 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.101 GHz -> 284.4 FLOPs/cycle/core -> 27.77% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 218.05 ms (70594.04 GFLOPS)
+MEASURE 70594.04 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.090 GHz -> 263.9 FLOPs/cycle/core -> 25.78% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 168.92 ms (91128.24 GFLOPS)
+MEASURE 91128.24 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.078 GHz -> 342.5 FLOPs/cycle/core -> 33.45% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 202.16 ms (76142.76 GFLOPS)
+MEASURE 76142.76 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.063 GHz -> 288.4 FLOPs/cycle/core -> 28.17% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 163.69 ms (94040.39 GFLOPS)
+MEASURE 94040.39 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.074 GHz -> 354.2 FLOPs/cycle/core -> 34.59% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 218.92 ms (70315.26 GFLOPS)
+MEASURE 70315.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 262.6 FLOPs/cycle/core -> 25.64% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 157.58 ms (97684.49 GFLOPS)
+MEASURE 97684.49 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.076 GHz -> 367.6 FLOPs/cycle/core -> 35.90% of peak at measured freq
+=== sweep KL=2 ms=1 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 249.86 ms (61606.36 GFLOPS)
+MEASURE 61606.36 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.179 GHz -> 220.8 FLOPs/cycle/core -> 21.57% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 188.28 ms (81754.97 GFLOPS)
+MEASURE 81754.97 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.095 GHz -> 304.9 FLOPs/cycle/core -> 29.77% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (128 K blocks per round contiguous across panels)
+Time is 203.37 ms (75690.99 GFLOPS)
+MEASURE 75690.99 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.092 GHz -> 282.6 FLOPs/cycle/core -> 27.60% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 166.08 ms (92687.17 GFLOPS)
+MEASURE 92687.17 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.090 GHz -> 346.5 FLOPs/cycle/core -> 33.84% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 191.02 ms (80586.14 GFLOPS)
+MEASURE 80586.14 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.066 GHz -> 304.7 FLOPs/cycle/core -> 29.76% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 157.01 ms (98041.74 GFLOPS)
+MEASURE 98041.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.080 GHz -> 368.3 FLOPs/cycle/core -> 35.97% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 214.37 ms (71805.35 GFLOPS)
+MEASURE 71805.35 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.105 GHz -> 266.5 FLOPs/cycle/core -> 26.03% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 149.95 ms (102654.7 GFLOPS)
+MEASURE 102654.7 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.064 GHz -> 388.6 FLOPs/cycle/core -> 37.94% of peak at measured freq
+=== sweep KL=2 ms=2 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 245.89 ms (62601.32 GFLOPS)
+MEASURE 62601.32 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.182 GHz -> 224.1 FLOPs/cycle/core -> 21.89% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 155.02 ms (99298.83 GFLOPS)
+MEASURE 99298.83 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.136 GHz -> 363.2 FLOPs/cycle/core -> 35.47% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 177.17 ms (86883.85 GFLOPS)
+MEASURE 86883.85 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.107 GHz -> 322.2 FLOPs/cycle/core -> 31.46% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 156.9 ms (98110.28 GFLOPS)
+MEASURE 98110.28 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.128 GHz -> 360.2 FLOPs/cycle/core -> 35.18% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 196.76 ms (78233.85 GFLOPS)
+MEASURE 78233.85 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.107 GHz -> 290.1 FLOPs/cycle/core -> 28.33% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 153.48 ms (100292.3 GFLOPS)
+MEASURE 100292.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.112 GHz -> 371.0 FLOPs/cycle/core -> 36.23% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 235.9 ms (65253.72 GFLOPS)
+MEASURE 65253.72 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.173 GHz -> 234.7 FLOPs/cycle/core -> 22.92% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 181.64 ms (84744.19 GFLOPS)
+MEASURE 84744.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.100 GHz -> 315.3 FLOPs/cycle/core -> 30.79% of peak at measured freq
+=== sweep KL=4 ms=1 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 318.23 ms (48371.24 GFLOPS)
+MEASURE 48371.24 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.610 GHz -> 144.8 FLOPs/cycle/core -> 14.14% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 150.49 ms (102285.3 GFLOPS)
+MEASURE 102285.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.137 GHz -> 374.0 FLOPs/cycle/core -> 36.52% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 173.62 ms (88661.59 GFLOPS)
+MEASURE 88661.59 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.084 GHz -> 332.4 FLOPs/cycle/core -> 32.46% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 159.53 ms (96492.94 GFLOPS)
+MEASURE 96492.94 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.134 GHz -> 353.3 FLOPs/cycle/core -> 34.50% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 196.36 ms (78391.22 GFLOPS)
+MEASURE 78391.22 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.111 GHz -> 290.2 FLOPs/cycle/core -> 28.34% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 158.45 ms (97149.25 GFLOPS)
+MEASURE 97149.25 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.145 GHz -> 353.8 FLOPs/cycle/core -> 34.55% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 236.86 ms (64989.56 GFLOPS)
+MEASURE 64989.56 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.177 GHz -> 233.3 FLOPs/cycle/core -> 22.78% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 180.81 ms (85132.18 GFLOPS)
+MEASURE 85132.18 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.109 GHz -> 315.4 FLOPs/cycle/core -> 30.80% of peak at measured freq
+=== sweep KL=4 ms=2 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 318.04 ms (48399.57 GFLOPS)
+MEASURE 48399.57 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.592 GHz -> 145.9 FLOPs/cycle/core -> 14.24% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 157.69 ms (97619.45 GFLOPS)
+MEASURE 97619.45 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.150 GHz -> 354.7 FLOPs/cycle/core -> 34.64% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 178.96 ms (86012.74 GFLOPS)
+MEASURE 86012.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.111 GHz -> 318.4 FLOPs/cycle/core -> 31.09% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 160.5 ms (95904.76 GFLOPS)
+MEASURE 95904.76 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.145 GHz -> 349.4 FLOPs/cycle/core -> 34.12% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 202.08 ms (76172.24 GFLOPS)
+MEASURE 76172.24 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.123 GHz -> 280.4 FLOPs/cycle/core -> 27.38% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 160.67 ms (95805.2 GFLOPS)
+MEASURE 95805.2 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.142 GHz -> 349.5 FLOPs/cycle/core -> 34.13% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 238.68 ms (64492.26 GFLOPS)
+MEASURE 64492.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.183 GHz -> 230.9 FLOPs/cycle/core -> 22.54% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 186.55 ms (82515.08 GFLOPS)
+MEASURE 82515.08 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.113 GHz -> 305.1 FLOPs/cycle/core -> 29.80% of peak at measured freq
+=== sweep KL=4 ms=1 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 321.14 ms (47932.73 GFLOPS)
+MEASURE 47932.73 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.606 GHz -> 143.7 FLOPs/cycle/core -> 14.03% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 156.17 ms (98566.11 GFLOPS)
+MEASURE 98566.11 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.157 GHz -> 357.0 FLOPs/cycle/core -> 34.86% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (64 K blocks per round contiguous across panels)
+Time is 178.19 ms (86385.53 GFLOPS)
+MEASURE 86385.53 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.122 GHz -> 318.1 FLOPs/cycle/core -> 31.06% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 153.65 ms (100182.9 GFLOPS)
+MEASURE 100182.9 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.122 GHz -> 368.8 FLOPs/cycle/core -> 36.01% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 196.09 ms (78502.03 GFLOPS)
+MEASURE 78502.03 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.105 GHz -> 291.4 FLOPs/cycle/core -> 28.45% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 149.99 ms (102631 GFLOPS)
+MEASURE 102631 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.112 GHz -> 379.6 FLOPs/cycle/core -> 37.07% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 234.42 ms (65664.96 GFLOPS)
+MEASURE 65664.96 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.170 GHz -> 236.4 FLOPs/cycle/core -> 23.08% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 176.85 ms (87043.12 GFLOPS)
+MEASURE 87043.12 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.096 GHz -> 324.5 FLOPs/cycle/core -> 31.69% of peak at measured freq
+=== sweep KL=4 ms=2 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 318.59 ms (48316.31 GFLOPS)
+MEASURE 48316.31 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_4_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.599 GHz -> 145.2 FLOPs/cycle/core -> 14.18% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 163.23 ms (94305.46 GFLOPS)
+MEASURE 94305.46 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.219 GHz -> 332.0 FLOPs/cycle/core -> 32.42% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 184.17 ms (83582.79 GFLOPS)
+MEASURE 83582.79 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.113 GHz -> 309.1 FLOPs/cycle/core -> 30.18% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 183.7 ms (83793.8 GFLOPS)
+MEASURE 83793.8 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.204 GHz -> 297.0 FLOPs/cycle/core -> 29.01% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 230.57 ms (66761.09 GFLOPS)
+MEASURE 66761.09 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.180 GHz -> 239.3 FLOPs/cycle/core -> 23.37% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 235.32 ms (65414.76 GFLOPS)
+MEASURE 65414.76 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.158 GHz -> 236.8 FLOPs/cycle/core -> 23.13% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 319.14 ms (48233.26 GFLOPS)
+MEASURE 48233.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.612 GHz -> 144.3 FLOPs/cycle/core -> 14.09% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 351.76 ms (43760.64 GFLOPS)
+MEASURE 43760.64 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.581 GHz -> 132.5 FLOPs/cycle/core -> 12.94% of peak at measured freq
+=== sweep KL=8 ms=1 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 494.79 ms (31110.19 GFLOPS)
+MEASURE 31110.19 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.755 GHz -> 88.2 FLOPs/cycle/core -> 8.62% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 157.81 ms (97544.26 GFLOPS)
+MEASURE 97544.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.200 GHz -> 346.3 FLOPs/cycle/core -> 33.82% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 183.42 ms (83924.35 GFLOPS)
+MEASURE 83924.35 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.110 GHz -> 310.8 FLOPs/cycle/core -> 30.35% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 177.86 ms (86546.03 GFLOPS)
+MEASURE 86546.03 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.182 GHz -> 309.9 FLOPs/cycle/core -> 30.26% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 228 ms (67515.17 GFLOPS)
+MEASURE 67515.17 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.175 GHz -> 242.6 FLOPs/cycle/core -> 23.69% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 231.12 ms (66603.74 GFLOPS)
+MEASURE 66603.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.155 GHz -> 241.4 FLOPs/cycle/core -> 23.58% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 315.2 ms (48836.44 GFLOPS)
+MEASURE 48836.44 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.594 GHz -> 147.1 FLOPs/cycle/core -> 14.36% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 352.63 ms (43651.97 GFLOPS)
+MEASURE 43651.97 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.573 GHz -> 132.6 FLOPs/cycle/core -> 12.94% of peak at measured freq
+=== sweep KL=8 ms=2 ns=1 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 488.6 ms (31504.62 GFLOPS)
+MEASURE 31504.62 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_2_stepN_1_act_0_nts_0_threads128
+Measured freq 2.752 GHz -> 89.4 FLOPs/cycle/core -> 8.73% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 170.69 ms (90180.26 GFLOPS)
+MEASURE 90180.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.251 GHz -> 313.0 FLOPs/cycle/core -> 30.57% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 184.52 ms (83423.16 GFLOPS)
+MEASURE 83423.16 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.115 GHz -> 308.1 FLOPs/cycle/core -> 30.09% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 193.65 ms (79490.17 GFLOPS)
+MEASURE 79490.17 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.236 GHz -> 277.7 FLOPs/cycle/core -> 27.12% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 230.61 ms (66749.18 GFLOPS)
+MEASURE 66749.18 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.178 GHz -> 239.4 FLOPs/cycle/core -> 23.38% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 239.46 ms (64281.89 GFLOPS)
+MEASURE 64281.89 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.164 GHz -> 232.0 FLOPs/cycle/core -> 22.66% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 320.48 ms (48032.26 GFLOPS)
+MEASURE 48032.26 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.614 GHz -> 143.6 FLOPs/cycle/core -> 14.02% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 361.78 ms (42548.74 GFLOPS)
+MEASURE 42548.74 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.592 GHz -> 128.2 FLOPs/cycle/core -> 12.52% of peak at measured freq
+=== sweep KL=8 ms=1 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 501.15 ms (30715.84 GFLOPS)
+MEASURE 30715.84 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_1_stepN_2_act_0_nts_0_threads128
+Measured freq 2.760 GHz -> 86.9 FLOPs/cycle/core -> 8.49% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=1 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 164.06 ms (93826.62 GFLOPS)
+MEASURE 93826.62 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.233 GHz -> 328.2 FLOPs/cycle/core -> 32.05% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=1 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (32 K blocks per round contiguous across panels)
+Time is 185.3 ms (83071.73 GFLOPS)
+MEASURE 83071.73 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf1_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.126 GHz -> 305.3 FLOPs/cycle/core -> 29.82% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=2 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 182.51 ms (84343.01 GFLOPS)
+MEASURE 84343.01 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.217 GHz -> 297.2 FLOPs/cycle/core -> 29.02% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=2 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (16 K blocks per round contiguous across panels)
+Time is 229.1 ms (67188.49 GFLOPS)
+MEASURE 67188.49 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf2_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.183 GHz -> 240.5 FLOPs/cycle/core -> 23.48% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=4 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 232.19 ms (66295.07 GFLOPS)
+MEASURE 66295.07 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.172 GHz -> 238.4 FLOPs/cycle/core -> 23.28% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=4 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (8 K blocks per round contiguous across panels)
+Time is 313.28 ms (49135.45 GFLOPS)
+MEASURE 49135.45 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf4_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.596 GHz -> 147.9 FLOPs/cycle/core -> 14.44% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=8 RM=1 red=default PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 353.07 ms (43598.02 GFLOPS)
+MEASURE 43598.02 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.552 GHz -> 133.5 FLOPs/cycle/core -> 13.03% of peak at measured freq
+=== sweep KL=8 ms=2 ns=2 kbf=8 RM=1 red=locks PF_C=1 nts=0
+Experiment: round-major A/B layout (4 K blocks per round contiguous across panels)
+Time is 486.32 ms (31652.41 GFLOPS)
+MEASURE 31652.41 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_8_stepM_2_stepN_2_act_0_nts_0_threads128
+Measured freq 2.751 GHz -> 89.9 FLOPs/cycle/core -> 8.78% of peak at measured freq
+#### Top 15 by GFLOPS
+tag    KL  ms  ns  kbf  round_major  reduction  pf_c  nts  gflops    ghz    pct_meas
+sweep  2   1   1   8    1            default    1     0    102896.2  2.063  38.06
+sweep  2   2   2   8    1            default    1     0    102654.7  2.064  37.94
+sweep  4   2   2   4    1            default    1     0    102631    2.112  37.07
+sweep  4   2   1   1    1            default    1     0    102285.3  2.137  36.52
+sweep  2   2   1   8    1            default    1     0    100953.3  2.067  37.26
+paper  4   2   1   1    1            default    0     0    100344.4  2.140  35.78
+sweep  4   1   1   4    1            default    1     0    100292.3  2.112  36.23
+sweep  4   2   2   2    1            default    1     0    100182.9  2.122  36.01
+paper  4   2   1   1    0            default    0     0    99334.07  2.136  35.48
+sweep  4   1   1   1    1            default    1     0    99298.83  2.136  35.47
+sweep  4   2   2   1    1            default    1     0    98566.11  2.157  34.86
+sweep  4   1   1   2    1            default    1     0    98110.28  2.128  35.18
+sweep  2   2   2   4    1            default    1     0    98041.74  2.080  35.97
+sweep  2   1   1   4    1            default    1     0    97827.15  2.066  36.12
+sweep  2   1   2   8    1            default    1     0    97684.49  2.076  35.90
+Done at Mon Nov 30 12:03:14 PM PST 2026

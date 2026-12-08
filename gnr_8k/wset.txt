@@ -1,0 +1,17 @@
+### brcount (per-round A/B panels per thread: ~2.5 MB at brcount 16)
+kbf=8  (brcount 32)                F/c 494.4 495.1 ->  2119 cyc/MFLOP | per MFLOP: L2 refs  1212  L2 fills  80.2 (DRAM 10.2)  dirty-out  17.8  HWPF req 172.5
+kbf=16 (brcount 16)                F/c 501.9 501.0 ->  2091 cyc/MFLOP | per MFLOP: L2 refs  1210  L2 fills  75.5 (DRAM 11.5)  dirty-out  33.2  HWPF req 155.3
+kbf=32 (brcount 8)                 F/c 421.1 421.1 ->  2490 cyc/MFLOP | per MFLOP: L2 refs  1290  L2 fills 103.6 (DRAM 10.1)  dirty-out  65.3  HWPF req 203.0
+kbf=64 (brcount 4)                 F/c 309.2 309.2 ->  3391 cyc/MFLOP | per MFLOP: L2 refs  1582  L2 fills 165.4 (DRAM  8.5)  dirty-out 129.6  HWPF req 425.0
+### same, C sink + beta=0 (A/B traffic only)
+kbf=16 csink b0                    F/c 561.0 558.4 ->  1873 cyc/MFLOP | per MFLOP: L2 refs  1105  L2 fills  37.4 (DRAM  4.6)  dirty-out   1.3  HWPF req  85.0
+kbf=32 csink b0                    F/c 513.7 510.8 ->  2047 cyc/MFLOP | per MFLOP: L2 refs  1087  L2 fills  33.0 (DRAM  4.5)  dirty-out   1.2  HWPF req  67.7
+kbf=64 csink b0                    F/c 420.6 419.7 ->  2496 cyc/MFLOP | per MFLOP: L2 refs  1083  L2 fills  33.1 (DRAM  4.6)  dirty-out   1.1  HWPF req  60.8
+### per-thread chunks (all K rounds per chunk of G tiles), brcount 16
+kbf=16 chunk 64                    F/c 366.1 365.8 ->  2865 cyc/MFLOP | per MFLOP: L2 refs  1341  L2 fills 161.2 (DRAM 49.4)  dirty-out  46.1  HWPF req 289.1
+kbf=16 chunk 128                   F/c 375.7 406.4 ->  2681 cyc/MFLOP | per MFLOP: L2 refs  1288  L2 fills 117.1 (DRAM 37.4)  dirty-out  22.2  HWPF req 235.8
+kbf=16 chunk 256                   F/c 418.0 418.2 ->  2508 cyc/MFLOP | per MFLOP: L2 refs  1256  L2 fills  92.8 (DRAM 26.4)  dirty-out  15.7  HWPF req 201.5
+kbf=16 chunk 512                   F/c 443.9 444.0 ->  2362 cyc/MFLOP | per MFLOP: L2 refs  1229  L2 fills  93.6 (DRAM 16.8)  dirty-out  34.3  HWPF req 171.9
+kbf=16 chunk 64 csink b0           F/c 393.1 392.7 ->  2669 cyc/MFLOP | per MFLOP: L2 refs  1268  L2 fills 158.3 (DRAM 46.2)  dirty-out  42.5  HWPF req 245.2
+kbf=16 chunk 128 csink b0          F/c 441.1 441.1 ->  2377 cyc/MFLOP | per MFLOP: L2 refs  1212  L2 fills 113.2 (DRAM 34.3)  dirty-out  19.5  HWPF req 189.4
+kbf=16 chunk 256 csink b0          F/c 457.8 458.2 ->  2289 cyc/MFLOP | per MFLOP: L2 refs  1169  L2 fills  82.4 (DRAM 22.8)  dirty-out   6.4  HWPF req 148.2

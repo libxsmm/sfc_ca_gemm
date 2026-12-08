@@ -1,0 +1,13 @@
+Check-norm 2048x2048x8192 KL3 owner + CLDEMOTE_C=2: 0.003693713723311077643668
+default        CLDEMOTE_C=0   134.37  134.62  134.52
+default        CLDEMOTE_C=1   143.04  142.70  143.21
+default        CLDEMOTE_C=2   182.84  183.01  182.10
+owner 128      CLDEMOTE_C=0   132.41  132.66  132.85
+owner 128      CLDEMOTE_C=1   142.27  142.24  142.69
+owner 128      CLDEMOTE_C=2   180.90  180.51  181.87
+fine           CLDEMOTE_C=0   134.48  134.28  134.31
+fine           CLDEMOTE_C=1   145.60  145.18  145.27
+fine           CLDEMOTE_C=2   179.28  180.09  179.24
+no reduction   CLDEMOTE_C=0   125.40  125.04  125.23
+no reduction   CLDEMOTE_C=1   134.57  134.68  134.89
+no reduction   CLDEMOTE_C=2   169.43  171.00  172.59

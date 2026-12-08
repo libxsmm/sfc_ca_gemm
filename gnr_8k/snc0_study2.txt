@@ -1,0 +1,67 @@
+##### Calibrated dial: hot A/B (256 KB) + hot C (beta=0); every k-th call takes a cold A/B pair
+##### cold sources: privDRAM = 64 MB/thread (2.7 GB total), privLLC = 2.5 MB/thread (105 MB total), sharedLLC = 96 MB shared
+privDRAM               T=42 fills/call(nominal)=16    F/c  647.3 cyc/call   1620
+   CNT privDRAM k=64              /call: L2in   24.0 (LLC    1.8 DRAM   17.9) dirtyout  32.6 snp1  0.11 snpEvict  0.01 LLCvict  2.22
+privLLC                T=42 fills/call(nominal)=16    F/c  634.8 cyc/call   1652
+   CNT privLLC k=64               /call: L2in   16.4 (LLC   15.1 DRAM    1.3) dirtyout  20.8 snp1  0.09 snpEvict  0.00 LLCvict  0.16
+sharedLLC              T=42 fills/call(nominal)=16    F/c  629.7 cyc/call   1665
+   CNT sharedLLC k=64             /call: L2in   18.0 (LLC   16.3 DRAM    1.6) dirtyout  20.9 snp1  1.08 snpEvict  0.15 LLCvict  0.39
+privDRAM_1core         T=1  fills/call(nominal)=16    F/c  622.8 cyc/call   1684
+privLLC_1core          T=1  fills/call(nominal)=16    F/c  632.5 cyc/call   1658
+privDRAM               T=42 fills/call(nominal)=32    F/c  611.9 cyc/call   1714
+   CNT privDRAM k=32              /call: L2in   40.7 (LLC    3.0 DRAM   33.2) dirtyout  44.6 snp1  0.11 snpEvict  0.01 LLCvict  3.57
+privLLC                T=42 fills/call(nominal)=32    F/c  623.5 cyc/call   1682
+   CNT privLLC k=32               /call: L2in   30.9 (LLC   29.5 DRAM    1.4) dirtyout  33.8 snp1  0.10 snpEvict  0.00 LLCvict  0.17
+sharedLLC              T=42 fills/call(nominal)=32    F/c  605.3 cyc/call   1732
+   CNT sharedLLC k=32             /call: L2in   34.1 (LLC   32.6 DRAM    1.3) dirtyout  31.0 snp1  0.82 snpEvict  0.11 LLCvict  0.29
+privDRAM_1core         T=1  fills/call(nominal)=32    F/c  568.2 cyc/call   1846
+privLLC_1core          T=1  fills/call(nominal)=32    F/c  580.6 cyc/call   1806
+privDRAM               T=42 fills/call(nominal)=64    F/c  520.7 cyc/call   2014
+   CNT privDRAM k=16              /call: L2in   72.6 (LLC    5.0 DRAM   63.3) dirtyout  77.4 snp1  0.14 snpEvict  0.01 LLCvict  6.60
+privLLC                T=42 fills/call(nominal)=64    F/c  603.8 cyc/call   1737
+   CNT privLLC k=16               /call: L2in   61.3 (LLC   59.8 DRAM    1.5) dirtyout  63.5 snp1  0.13 snpEvict  0.00 LLCvict  0.18
+sharedLLC              T=42 fills/call(nominal)=64    F/c  602.6 cyc/call   1740
+   CNT sharedLLC k=16             /call: L2in   66.4 (LLC   64.7 DRAM    1.5) dirtyout  46.6 snp1  0.66 snpEvict  0.12 LLCvict  0.29
+privDRAM_1core         T=1  fills/call(nominal)=64    F/c  480.9 cyc/call   2180
+privLLC_1core          T=1  fills/call(nominal)=64    F/c  502.7 cyc/call   2086
+privDRAM               T=42 fills/call(nominal)=128   F/c  360.3 cyc/call   2911
+   CNT privDRAM k=8               /call: L2in  137.3 (LLC    9.1 DRAM  123.5) dirtyout 145.4 snp1  0.15 snpEvict  0.01 LLCvict 12.32
+privLLC                T=42 fills/call(nominal)=128   F/c  499.8 cyc/call   2098
+   CNT privLLC k=8                /call: L2in  118.9 (LLC  117.5 DRAM    1.4) dirtyout 122.4 snp1  0.14 snpEvict  0.00 LLCvict  0.19
+sharedLLC              T=42 fills/call(nominal)=128   F/c  525.4 cyc/call   1996
+   CNT sharedLLC k=8              /call: L2in  130.1 (LLC  128.6 DRAM    1.4) dirtyout  37.1 snp1  0.53 snpEvict  0.12 LLCvict  0.31
+privDRAM_1core         T=1  fills/call(nominal)=128   F/c  472.9 cyc/call   2217
+privLLC_1core          T=1  fills/call(nominal)=128   F/c  482.6 cyc/call   2173
+privDRAM               T=42 fills/call(nominal)=256   F/c  164.8 cyc/call   6361
+   CNT privDRAM k=4               /call: L2in  266.6 (LLC   17.3 DRAM  245.6) dirtyout 271.9 snp1  0.19 snpEvict  0.01 LLCvict 23.32
+privLLC                T=42 fills/call(nominal)=256   F/c  329.2 cyc/call   3185
+   CNT privLLC k=4                /call: L2in  230.9 (LLC  229.4 DRAM    1.5) dirtyout 234.3 snp1  0.13 snpEvict  0.00 LLCvict  0.18
+sharedLLC              T=42 fills/call(nominal)=256   F/c  385.6 cyc/call   2720
+   CNT sharedLLC k=4              /call: L2in  258.6 (LLC  256.7 DRAM    1.7) dirtyout  28.4 snp1  0.58 snpEvict  0.14 LLCvict  0.34
+privDRAM_1core         T=1  fills/call(nominal)=256   F/c  358.3 cyc/call   2927
+privLLC_1core          T=1  fills/call(nominal)=256   F/c  384.4 cyc/call   2728
+privDRAM               T=42 fills/call(nominal)=512   F/c   73.6 cyc/call  14252
+   CNT privDRAM k=2               /call: L2in  525.7 (LLC   34.3 DRAM  486.8) dirtyout 529.5 snp1  0.24 snpEvict  0.01 LLCvict 44.66
+privLLC                T=42 fills/call(nominal)=512   F/c  139.7 cyc/call   7504
+   CNT privLLC k=2                /call: L2in  456.0 (LLC  454.3 DRAM    1.6) dirtyout 456.1 snp1  0.16 snpEvict  0.00 LLCvict  0.21
+sharedLLC              T=42 fills/call(nominal)=512   F/c  212.4 cyc/call   4936
+   CNT sharedLLC k=2              /call: L2in  514.6 (LLC  512.7 DRAM    1.7) dirtyout  32.8 snp1  0.87 snpEvict  0.31 LLCvict  0.48
+privDRAM_1core         T=1  fills/call(nominal)=512   F/c  202.9 cyc/call   5168
+privLLC_1core          T=1  fills/call(nominal)=512   F/c  227.3 cyc/call   4613
+privDRAM               T=42 fills/call(nominal)=1024  F/c   36.8 cyc/call  28502
+   CNT privDRAM k=1               /call: L2in 1036.5 (LLC   62.3 DRAM  969.5) dirtyout 1036.6 snp1  0.37 snpEvict  0.01 LLCvict 85.23
+privLLC                T=42 fills/call(nominal)=1024  F/c   91.6 cyc/call  11442
+   CNT privLLC k=1                /call: L2in  727.8 (LLC  725.7 DRAM    2.0) dirtyout 725.1 snp1  0.21 snpEvict  0.00 LLCvict  0.22
+sharedLLC              T=42 fills/call(nominal)=1024  F/c  113.4 cyc/call   9244
+   CNT sharedLLC k=1              /call: L2in 1027.3 (LLC 1024.5 DRAM    2.6) dirtyout  15.3 snp1  1.31 snpEvict  0.76 LLCvict  0.99
+privDRAM_1core         T=1  fills/call(nominal)=1024  F/c  124.2 cyc/call   8442
+privLLC_1core          T=1  fills/call(nominal)=1024  F/c  161.8 cyc/call   6482
+##### Real GEMM 4096^3 on SNC0 (A,B,C = 32 MB each), KL=1 kbf=8 (brcount 16, 8 rounds), 1 layer, 400 iters
+GEMM real               F/c  509.7
+   CNT GEMM real                  /call: L2in   94.8 (LLC   94.4 DRAM    0.4) dirtyout  30.7 snp1  0.32 snpEvict  0.00 LLCvict  0.01
+GEMM csink_beta0        F/c  479.0
+   CNT GEMM csink_beta0           /call: L2in   63.9 (LLC   63.6 DRAM    0.3) dirtyout   0.7 snp1  0.10 snpEvict  0.00 LLCvict  0.00
+GEMM absink             F/c  601.1
+   CNT GEMM absink                /call: L2in    3.3 (LLC    3.0 DRAM    0.3) dirtyout   1.2 snp1  0.32 snpEvict  0.00 LLCvict  0.00
+GEMM both_sinks_beta0   F/c  675.6
+   CNT GEMM both_sinks_beta0      /call: L2in    0.6 (LLC    0.3 DRAM    0.3) dirtyout   0.6 snp1  0.05 snpEvict  0.00 LLCvict  0.00

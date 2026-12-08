@@ -1,0 +1,12 @@
+no_turbo=0
+### correctness 2048x2048x8192 KL3 kbf5 (ref 0.0036937)
+sfc_ca_gemm FIRST_BETA0=0: check 0.003693713723311077643668   52.4 TF @6.890
+sfc_ca_gemm FIRST_BETA0=1: check 0.003693713723311077643668   54.4 TF @7.023
+sfc_ca_gemm_align64 FIRST_BETA0=0: check 0.003693713723311077643668   54.4 TF @7.328
+sfc_ca_gemm_align64 FIRST_BETA0=1: check 0.003693713723311077643668   51.5 TF @6.614
+### 8192^3, 3 reps
+paper build KL4 kbf1 m2 128thr              |   99.1 TF @ |  101.0 TF @ |  101.0 TF @
+best KL3 kbf5 m2 owner128 sfc_ca_gemm FIRST_BETA0=0  |  114.8 TF @2.139 |  114.7 TF @2.137 |  114.6 TF @2.141
+best KL3 kbf5 m2 owner128 sfc_ca_gemm FIRST_BETA0=1  |  117.2 TF @2.130 |  117.0 TF @2.128 |  117.5 TF @2.128
+best KL3 kbf5 m2 owner128 sfc_ca_gemm_align64 FIRST_BETA0=0 |  114.2 TF @2.144 |  114.5 TF @2.143 |  114.7 TF @2.139
+best KL3 kbf5 m2 owner128 sfc_ca_gemm_align64 FIRST_BETA0=1 |  117.2 TF @2.131 |  117.2 TF @2.129 |  117.3 TF @2.128

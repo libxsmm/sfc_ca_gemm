@@ -1,0 +1,34 @@
+# started on Mon Dec  7 16:19:18 2026
+
+
+ Performance counter stats for 'system wide':
+
+S0      256  4,515,705,555,413      cycles                                                                
+S0      256  3,436,182,696,988      instructions                     #    0.76  insn per cycle            
+S0      256    751,919,915,268      exe.amx_busy                                                          
+S0      256  2,868,248,774,682      cycle_activity.stalls_total                                           
+S0      256  1,228,292,590,741      cycle_activity.stalls_l1d_miss                                        
+S0      256          2,078,123      cycle_activity.stalls_l2_miss                                         
+S0      256                  0      cycle_activity.stalls_l3_miss                                         
+S0      256    779,793,116,121      offcore_requests_outstanding.cycles_with_data_rd                                      
+S0      126  3,741,042,693,172      unc_cha_clockticks                                                      (79.02%)
+S0      126      6,324,296,167      unc_cha_tor_inserts.ia_miss                                             (79.60%)
+S0      126     85,459,060,326      unc_cha_tor_inserts.ia_hit                                              (81.90%)
+S0      126    604,904,820,855      unc_cha_tor_occupancy.ia_miss_drd                                        (79.63%)
+S0      126      2,187,945,292      unc_cha_tor_inserts.ia_miss_drd                                         (80.09%)
+S1      256     61,503,926,854      cycles                                                                
+S1      256      8,036,422,287      instructions                     #    0.13  insn per cycle            
+S1      256                  0      exe.amx_busy                                                          
+S1      256     56,378,880,721      cycle_activity.stalls_total                                           
+S1      256      5,572,686,065      cycle_activity.stalls_l1d_miss                                        
+S1      256          1,096,782      cycle_activity.stalls_l2_miss                                         
+S1      256                  0      cycle_activity.stalls_l3_miss                                         
+S1      256      6,427,038,781      offcore_requests_outstanding.cycles_with_data_rd                                      
+S1      126  2,058,494,899,508      unc_cha_clockticks                                                      (80.72%)
+S1      126          5,266,309      unc_cha_tor_inserts.ia_miss                                             (78.80%)
+S1      126        180,486,953      unc_cha_tor_inserts.ia_hit                                              (81.26%)
+S1      126      1,133,823,420      unc_cha_tor_occupancy.ia_miss_drd                                        (79.60%)
+S1      126          2,865,492      unc_cha_tor_inserts.ia_miss_drd                                         (79.66%)
+
+      18.147953409 seconds time elapsed
+

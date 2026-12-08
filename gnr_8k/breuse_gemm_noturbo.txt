@@ -1,0 +1,28 @@
+### SNC0, 4096^3 KL=1, 1 layer, 400 iters: F/c (of 1024)
+kbf=8  (brcount 16) m_step=1 streamB=1  F/c  520.3
+kbf=8  (brcount 16) m_step=1 streamB=0  F/c  535.2
+kbf=8  (brcount 16) m_step=2 streamB=1  F/c  509.8
+kbf=8  (brcount 16) m_step=2 streamB=0  F/c  543.3
+kbf=8  (brcount 16) m_step=4 streamB=1  F/c  483.8
+kbf=8  (brcount 16) m_step=4 streamB=0  F/c  522.3
+kbf=8  (brcount 16) m_step=8 streamB=1  F/c  449.7
+kbf=8  (brcount 16) m_step=8 streamB=0  F/c  484.7
+kbf=16 (brcount 8 ) m_step=1 streamB=1  F/c  433.9
+kbf=16 (brcount 8 ) m_step=1 streamB=0  F/c  462.7
+kbf=16 (brcount 8 ) m_step=2 streamB=1  F/c  430.9
+kbf=16 (brcount 8 ) m_step=2 streamB=0  F/c  465.4
+kbf=16 (brcount 8 ) m_step=4 streamB=1  F/c  422.3
+kbf=16 (brcount 8 ) m_step=4 streamB=0  F/c  458.6
+kbf=16 (brcount 8 ) m_step=8 streamB=1  F/c  406.1
+kbf=16 (brcount 8 ) m_step=8 streamB=0  F/c  431.2
+### full socket 8192^3, 128 thr, interleave 0,1,2, all layers, 20 iters: GFLOPS, F/c
+KL=2 kbf=8  m_step=1 streamB=1  106970.8 GFLOPS  F/c  421.3
+KL=2 kbf=8  m_step=2 streamB=0  108690.4 GFLOPS  F/c  428.2
+KL=2 kbf=8  m_step=4 streamB=0  99882.92 GFLOPS  F/c  393.6
+KL=2 kbf=8  m_step=8 streamB=0  88587.02 GFLOPS  F/c  348.7
+KL=2 kbf=16 m_step=4 streamB=0  86389.78 GFLOPS  F/c  340.3
+KL=1 kbf=8  m_step=4 streamB=0  68772.15 GFLOPS  F/c  270.9
+KL=1 kbf=16 m_step=4 streamB=0  74159.33 GFLOPS  F/c  292.5
+KL=2 kbf=8  m_step=4 streamB=1  97332.01 GFLOPS  F/c  382.9
+### correctness 2048^3, m_step=4
+Check-norm    : 0.002971491232530531004241

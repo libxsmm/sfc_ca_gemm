@@ -1,0 +1,17 @@
+Run at Mon Dec  7 04:21:51 PM PST 2026
+7492a5e libxsmm patch: opt-in line-wise BF16 C loads (LIBXSMM_X86_AMX_GEMM_PAIRED_C_LOAD=1); slower at 8k, off by default
+=== best_kl2_kbf8 p1_tma_imc
+Autocalculated 14 layers with total size 5.2 GB
+Time is 168.2 ms (91514.69 GFLOPS)
+MEASURE 91514.69 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_2_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.243 GHz -> 318.7 FLOPs/cycle/core -> 31.13% of peak at measured freq
+=== kl1_kbf8 p1_tma_imc
+Autocalculated 14 layers with total size 5.2 GB
+Time is 184.8 ms (83295.3 GFLOPS)
+MEASURE 83295.3 SFC_CA_GEMM_8192_8192_8192_32_32_32_bf8_replication_1_stepM_1_stepN_1_act_0_nts_0_threads128
+Measured freq 2.194 GHz -> 296.6 FLOPs/cycle/core -> 28.96% of peak at measured freq
+=== l2ref p1_tma_imc
+Throughput           : 129745.0 GFLOPS (1013.63 GFLOPS/core)
+Measured core freq   : avg 1.972 GHz  (min 1.618, max 1.976)
+FLOPs/cycle/core     : avg 630.7  (min 626.3, max 634.4)  -> 61.59% of 1024 FLOPs/cycle
+Done at Mon Dec  7 04:22:23 PM PST 2026

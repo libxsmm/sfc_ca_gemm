@@ -1,0 +1,18 @@
+### correctness 2048^3 (Check-norm should match chunk=0)
+kbf=4 KL=1 chunk=0: Check-norm    : 0.002971491232530531004241
+kbf=4 KL=1 chunk=16: Check-norm    : 0.002971491232530531004241
+kbf=2 KL=2 chunk=0: Check-norm    : 0.003119569096837205342959
+kbf=2 KL=2 chunk=16: Check-norm    : 0.003119569096837205342959
+### 8k^3 F/c/core (of 1024): chunk G tiles
+KL=2 chunk=0     1layer  454.9   14layers GFLOPS F/c: 104841.2 397.9 
+KL=2 chunk=64    1layer  417.2   14layers GFLOPS F/c: 80585.7 301.8 
+KL=2 chunk=128   1layer  448.5   14layers GFLOPS F/c: 84285.64 316.0 
+KL=2 chunk=256   1layer  472.5   14layers GFLOPS F/c: 93487.28 350.9 
+KL=2 chunk=512   1layer  436.9   14layers GFLOPS F/c: 95094.32 360.7 
+KL=2 chunk=1024  1layer  453.0   14layers GFLOPS F/c: 103029.1 389.5 
+KL=1 chunk=0     1layer  487.7   14layers GFLOPS F/c: 90327.01 349.6 
+KL=1 chunk=64    1layer  447.4   14layers GFLOPS F/c: 70243.3 262.7 
+KL=1 chunk=128   1layer  468.8   14layers GFLOPS F/c: 71505.49 269.8 
+KL=1 chunk=256   1layer  469.1   14layers GFLOPS F/c: 84799.97 326.0 
+KL=1 chunk=512   1layer  485.8   14layers GFLOPS F/c: 91708.03 354.7 
+KL=1 chunk=1024  1layer  488.9   14layers GFLOPS F/c: 90956.42 351.9 

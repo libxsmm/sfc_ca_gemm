@@ -1,0 +1,17 @@
+### F/c/core (of 1024), KL=2 kbf=8; L2-resident ref = 632
+base                         1layer  440.2  14layers  397.0   []
+lx_pfL2_1                    1layer  266.7  14layers  246.9   [LIBXSMM_X86_AMX_GEMM_PRIMARY_PF_INPUTS_DIST=1]
+lx_pfL2_4                    1layer  283.5  14layers  261.1   [LIBXSMM_X86_AMX_GEMM_PRIMARY_PF_INPUTS_DIST=4]
+lx_pfL1_1                    1layer  376.1  14layers  319.1   [LIBXSMM_X86_AMX_GEMM_SECONDARY_PF_INPUTS_DIST=1]
+pfab1_T1                     1layer  307.7  14layers  282.3   [SFC_CA_GEMM_PF_AB=1]
+pfab2_T1                     1layer  271.6  14layers  248.7   [SFC_CA_GEMM_PF_AB=2]
+pfab1_T0                     1layer  293.9  14layers  272.8   [SFC_CA_GEMM_PF_AB=1 SFC_CA_GEMM_PF_AB_HINT=0]
+pfab1_T2                     1layer  308.0  14layers  282.6   [SFC_CA_GEMM_PF_AB=1 SFC_CA_GEMM_PF_AB_HINT=2]
+pfab1_T1_all                 1layer  262.5  14layers  242.8   [SFC_CA_GEMM_PF_AB=1 SFC_CA_GEMM_PF_AB_ALL=1]
+pfab1_noPFC                  1layer  305.1  14layers  280.3   [SFC_CA_GEMM_PF_AB=1 SFC_CA_GEMM_PF_C=0]
+base_rep                     1layer  453.1  14layers  395.0   []
+### SNC locality: 42 cores of SNC0, 4096^3 KL=1 kbf=8, 1 layer (LLC-resident), 200 iters
+--membind=0             509.5
+--interleave=0,1,2      483.5
+### L2-resident ref on 42 cores
+FLOPs/cycle/core     : avg 632.5  (min 628.2, max 636.0)  -> 61.76% of 1024 FLOPs/cycle
