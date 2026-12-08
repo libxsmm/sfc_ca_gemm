@@ -56,7 +56,9 @@ int main(int argc, char **argv) {
   if (rounds == 1) l_flags |= LIBXSMM_GEMM_FLAG_BETA_0;
   auto l_tc_flags = LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG | LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N');
   auto l_tr_flags = LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG | LIBXSMM_GEMM_VNNI_FLAGS('N', 'N', 'V', 'N');
-  auto l_shape = libxsmm_create_gemm_shape(bm, bn, bk, bm, bk, bm, dt, dt, dt, LIBXSMM_DATATYPE_F32);
+  const bool c_f32 = getenv("BRGEMM_L2_C_F32") && atoi(getenv("BRGEMM_L2_C_F32")) > 0;
+  const size_t c_bytes = bm * bn * (c_f32 ? sizeof(float) : sizeof(libxsmm_bfloat16));
+  auto l_shape = libxsmm_create_gemm_shape(bm, bn, bk, bm, bk, bm, dt, dt, c_f32 ? LIBXSMM_DATATYPE_F32 : dt, LIBXSMM_DATATYPE_F32);
   auto l_brconfig = libxsmm_create_gemm_batch_reduce_config(LIBXSMM_GEMM_BATCH_REDUCE_STRIDE,
                                                             bm * bk * sizeof(libxsmm_bfloat16),
                                                             bk * bn * sizeof(libxsmm_bfloat16), brcount);
@@ -74,7 +76,7 @@ int main(int argc, char **argv) {
     // Private, first-touched buffers so A/B/C stay in this core's L2.
     libxsmm_bfloat16 *A = (libxsmm_bfloat16 *)libxsmm_aligned_malloc(bm * K * sizeof(libxsmm_bfloat16), 2097152);
     libxsmm_bfloat16 *B = (libxsmm_bfloat16 *)libxsmm_aligned_malloc(bn * K * sizeof(libxsmm_bfloat16), 2097152);
-    libxsmm_bfloat16 *C = (libxsmm_bfloat16 *)libxsmm_aligned_malloc(bm * bn * sizeof(libxsmm_bfloat16), 4096);
+    libxsmm_bfloat16 *C = (libxsmm_bfloat16 *)libxsmm_aligned_malloc(c_bytes, 4096);
     unsigned int seed = 1234u + (unsigned int)tid;
     for (long i = 0; i < bm * K; i++) A[i] = to_bf16((float)rand_r(&seed) / (float)RAND_MAX - 0.5f);
     for (long i = 0; i < bn * K; i++) B[i] = to_bf16((float)rand_r(&seed) / (float)RAND_MAX - 0.5f);
@@ -91,7 +93,7 @@ int main(int argc, char **argv) {
         brgemm(&p);
         return;
       }
-      memset(C, 0, bm * bn * sizeof(libxsmm_bfloat16));
+      memset(C, 0, c_bytes);
       for (long i_k = 0; i_k < Kb; i_k += brcount) {
         brc = std::min(brcount, Kb - i_k);
         p.a.primary = A + i_k * bk * bm;

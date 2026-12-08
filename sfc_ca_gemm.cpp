@@ -13,6 +13,24 @@
 #include "sfc_ca_gemm_groups.hpp"
 #include <algorithm>
 #include <vector>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/syscall.h>
+
+// With `perf stat --control=fifo:<ctl>,<ack> -D -1` and PERF_CTL_FIFO/PERF_ACK_FIFO set, perf counts only the timed loop.
+static void perf_ctl(const char *cmd) {
+  const char *ctl = getenv("PERF_CTL_FIFO"), *ack = getenv("PERF_ACK_FIFO");
+  if (!ctl) return;
+  int fd = open(ctl, O_WRONLY);
+  if (fd < 0) return;
+  if (write(fd, cmd, strlen(cmd)) < 0) perror("perf_ctl");
+  close(fd);
+  if (ack && (fd = open(ack, O_RDONLY)) >= 0) {
+    char buf[16];
+    if (read(fd, buf, sizeof(buf)) < 0) perror("perf_ack");
+    close(fd);
+  }
+}
 
 extern "C" {
   #include "knn_model.h"
@@ -35,6 +53,32 @@ typedef struct
 // Per-thread timestamps of the GEMM loop, recorded only by the SFC_CA_GEMM_LAYER_TIMES pass.
 static double *g_thread_start = NULL, *g_thread_done = NULL;
 
+// dst = src[0] + ... + src[n-1] for BF16 tiles of elems (multiple of 32) values, FP32 accumulation, RNE.
+// Optionally prefetches the same offsets of npf later tiles (hint 0/1/2 = T0/T1/T2) and stores with NT stores.
+static inline void sfc_reduce_bf16_tile(void *dst, const void *const *src, int n, long elems,
+                                        const void *const *pf = NULL, int npf = 0, int pf_hint = 0, bool nt = false) {
+  auto lo = [](__m512i v) { return _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(_mm512_castsi512_si256(v)), 16)); };
+  auto hi = [](__m512i v) { return _mm512_castsi512_ps(_mm512_slli_epi32(_mm512_cvtepu16_epi32(_mm512_extracti64x4_epi64(v, 1)), 16)); };
+  for (long e = 0; e < elems; e += 32) {
+    for (int k = 0; k < npf; k++) {
+      const char *p = (const char *)((const uint16_t *)pf[k] + e);
+      if (pf_hint == 0) _mm_prefetch(p, _MM_HINT_T0);
+      else if (pf_hint == 1) _mm_prefetch(p, _MM_HINT_T1);
+      else _mm_prefetch(p, _MM_HINT_T2);
+    }
+    const __m512i v0 = _mm512_loadu_si512((const uint16_t *)src[0] + e);
+    __m512 a = lo(v0), b = hi(v0);
+    for (int k = 1; k < n; k++) {
+      const __m512i v = _mm512_loadu_si512((const uint16_t *)src[k] + e);
+      a = _mm512_add_ps(a, lo(v));
+      b = _mm512_add_ps(b, hi(v));
+    }
+    const __m512i out = (__m512i)_mm512_cvtne2ps_pbh(b, a);
+    if (nt) _mm512_stream_si512((__m512i *)((uint16_t *)dst + e), out);
+    else _mm512_storeu_si512((uint16_t *)dst + e, out);
+  }
+}
+
 template<typename DType, int skip_c_reduction = 0>
 void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DType>::type *C) {
   // Unpack configuration struct
@@ -51,8 +95,7 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
   libxsmm_meltwfunction_binary l_add_kernel = config->l_add_kernel;
   libxsmm_meltwfunction_unary l_reduce_kernel = config->l_reduce_kernel;
   long Kb_per_layer = (Kb + K_layers - 1) / K_layers;
-  long Kb_last_layer = Kb - (K_layers - 1) * Kb_per_layer;
-  long K_rounds_per_layer = (Kb_per_layer + brcount - 1) / brcount;
+  const long K_rounds_per_layer = config->k_rounds;
 
   // Upfront packing of B from flat to blocked (unblocked_bc == 2)
   if (unblocked_bc == 2) {
@@ -71,37 +114,30 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
   
 #pragma omp parallel
   {
-    long brcount_use = brcount;
     if (g_thread_start) g_thread_start[omp_get_thread_num()] = getTime();
     if (tileconfig_kernel != NULL) tileconfig_kernel(NULL);
-    auto task = [&](int i_k, int i_sfc) {
-        long brcount_use = brcount;
+    CType *c_sink = config->exp_c_sink ? (CType *)libxsmm_aligned_malloc(bm * bn * sizeof(CType), 4096) : NULL;
+    if (c_sink) memset(c_sink, 0, bm * bn * sizeof(CType));
+    auto task = [&](int i_r, int i_sfc) {
         libxsmm_gemm_param gemm_param;
         int i_m, i_n, i_k_layer = 0;
         sfc_ca_gemm_extract_indices_from_sfc(&i_m, &i_n, sfc_index_map, i_sfc % (Mb * Nb), index_tsize);
         i_k_layer = i_sfc / (Mb * Nb);
-        if (i_k_layer == K_layers - 1) {
-          if (i_k + brcount > Kb_last_layer) {
-            brcount_use = Kb_last_layer - i_k;
-          }
-        } else {
-          if (i_k + brcount > Kb_per_layer) {
-            brcount_use = Kb_per_layer - i_k;
-          }
-        }
+        const long rnd = i_k_layer * K_rounds_per_layer + i_r;
+        const long k0 = config->rnd_k0[rnd];
+        long brcount_use = config->rnd_bc[rnd];
         gemm_param.op.tertiary = (void *)&brcount_use;
-        // Round-major layout: [Kb/brcount][Mb or Nb][brcount][bk][bm or bn]
-        const long rm_round = (i_k_layer * Kb_per_layer + i_k) / brcount;
-        gemm_param.a.primary = config->round_major ? (void *)((DType *)A + rm_round * M * brcount * bk + i_m * brcount * bk * bm)
-                                                   : (void *)((DType *)A + i_m * K * bm + i_k * bk * bm + i_k_layer * Kb_per_layer * bk * bm);
+        // Round-major layout: the round's K blocks [k0, k0+bc) stored as [Mb or Nb][bc][bk][bm or bn]
+        gemm_param.a.primary = config->round_major ? (void *)((DType *)A + k0 * M * bk + i_m * brcount_use * bk * bm)
+                                                   : (void *)((DType *)A + i_m * K * bm + k0 * bk * bm);
         if (unblocked_bc == 2) {
-          gemm_param.b.primary = (void *)((DType *)config->scratch_B + i_n * K * bn + i_k * bk * bn + i_k_layer * Kb_per_layer * bk * bn);
+          gemm_param.b.primary = (void *)((DType *)config->scratch_B + i_n * K * bn + k0 * bk * bn);
         } else if (unblocked_bc == 1) {
-          gemm_param.b.primary = (void *)((DType *)B + i_n * K * bn + i_k * bk + i_k_layer * Kb_per_layer * bk);
+          gemm_param.b.primary = (void *)((DType *)B + i_n * K * bn + k0 * bk);
         } else if (config->round_major) {
-          gemm_param.b.primary = (void *)((DType *)B + rm_round * N * brcount * bk + i_n * brcount * bk * bn);
+          gemm_param.b.primary = (void *)((DType *)B + k0 * N * bk + i_n * brcount_use * bk * bn);
         } else {
-          gemm_param.b.primary = (void *)((DType *)B + i_n * K * bn + i_k * bk * bn + i_k_layer * Kb_per_layer * bk * bn);
+          gemm_param.b.primary = (void *)((DType *)B + i_n * K * bn + k0 * bk * bn);
         }
         if (unblocked_bc > 0) {
           gemm_param.c.primary = (i_k_layer > 0) ? (void *)((CType *)scratch_C[i_k_layer - 1] + i_n * M * bn + i_m * bm)
@@ -111,7 +147,8 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
           gemm_param.c.primary = (i_k_layer > 0) ? (void *)((CType *)scratch_C[i_k_layer - 1] + c_off)
                                                  : (void *)((CType *)C + c_off);
         }
-        if ((i_k == 0) && (K_rounds_per_layer != 1) && !config->force_beta0){
+        if (c_sink) gemm_param.c.primary = c_sink;
+        if ((i_r == 0) && (K_rounds_per_layer != 1) && !config->force_beta0 && !config->first_beta0){
           libxsmm_meltw_unary_param zero_param;
           zero_param.out.primary = (void*)gemm_param.c.primary;
           zero_kernel( &zero_param );
@@ -133,11 +170,64 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
           }
         }
         if (brcount_use > 0) {
-          brgemm_kernel( &gemm_param );
+          if (config->exp_ab_sink && config->round_major) {
+            gemm_param.a.primary = (void *)((DType *)A + k0 * M * bk);
+            gemm_param.b.primary = (void *)((DType *)B + k0 * N * bk);
+          }
+          if (config->pf_ab_dist > 0 && config->round_major && i_sfc + config->pf_ab_dist < Mb * Nb * K_layers &&
+              (i_sfc + config->pf_ab_dist) / (Mb * Nb) == i_k_layer) {
+            int p_m, p_n;
+            sfc_ca_gemm_extract_indices_from_sfc(&p_m, &p_n, sfc_index_map, (i_sfc + (int)config->pf_ab_dist) % (Mb * Nb), index_tsize);
+            const long panel_elems = brcount_use * bk;
+            const int hint = (int)config->pf_ab_hint;
+            auto pf_panel = [&](const char *p, long panel_bytes) {
+              const long n = config->pf_ab_n, mode = config->pf_ab_mode;
+              auto pf = [hint](const char *a) {
+                if (hint == 0) _mm_prefetch(a, _MM_HINT_T0);
+                else if (hint == 2) _mm_prefetch(a, _MM_HINT_T2);
+                else _mm_prefetch(a, _MM_HINT_T1);
+              };
+              if (mode == 1) {
+                for (long b = 0; b < std::min(panel_bytes, n * 64); b += 64) pf(p + b);
+              } else if (mode == 2) {
+                for (long pg = 0; pg < panel_bytes; pg += 4096)
+                  for (long b = pg; b < std::min(panel_bytes, pg + n * 64); b += 64) pf(p + b);
+              } else {
+                const long step = (mode == 3 ? n : 1) * 64;
+                for (long b = 0; b < panel_bytes; b += step) pf(p + b);
+              }
+            };
+            // SFC neighbours share one panel; only the other one is new.
+            if (p_m != i_m || config->pf_ab_all) pf_panel((const char *)((DType *)A + k0 * M * bk + (long)p_m * brcount_use * bk * bm), panel_elems * bm * (long)sizeof(DType));
+            if (p_n != i_n || config->pf_ab_all) pf_panel((const char *)((DType *)B + k0 * N * bk + (long)p_n * brcount_use * bk * bn), panel_elems * bn * (long)sizeof(DType));
+          }
+          config->rnd_kernel[rnd]( &gemm_param );
+          if (config->cldemote_c == 2 || (config->cldemote_c == 1 && i_r == K_rounds_per_layer - 1)) {
+            for (long b = 0; b < bm * bn * (long)sizeof(CType); b += 64)
+              __asm__ volatile("cldemote (%0)" ::"r"((const char *)gemm_param.c.primary + b) : "memory");
+          }
+          if constexpr (skip_c_reduction == 0) {
+            // Fine-grained reduction: the last layer to finish tile s sums all partials (its own, L2-hot, first) into C.
+            if (config->red_mode == 2 && i_r == K_rounds_per_layer - 1 && c_sink == NULL) {
+              const long s = i_sfc % (Mb * Nb);
+              c_tile_sync_t *cnt = &config->red_sync[s];
+              _mm_sfence();
+              if (__atomic_add_fetch(&cnt->count, 1, __ATOMIC_ACQ_REL) == K_layers) {
+                __atomic_store_n(&cnt->count, 0, __ATOMIC_RELAXED);
+                const long off = c_tile_offset(config, s, i_m, i_n);
+                const void *src[16];
+                int n = 0;
+                src[n++] = gemm_param.c.primary;
+                for (long l = 0; l < K_layers; l++)
+                  if (l != i_k_layer) src[n++] = (l > 0) ? (const void *)(scratch_C[l - 1] + off) : (const void *)(C + off);
+                sfc_reduce_bf16_tile((void *)(C + off), src, n, bm * bn);
+              }
+            }
+          }
         }
         // Fused I8 -> F32 dequant when K_layers == 1: apply at the final kbf round,
         // when the I32 accumulator for this block is complete.
-        if (config->dequant_f32 && K_layers == 1 && (i_k + brcount >= Kb_per_layer)) {
+        if (config->dequant_f32 && K_layers == 1 && (i_r == K_rounds_per_layer - 1)) {
           libxsmm_meqn_param eqn_param;
           libxsmm_matrix_arg arg_array[3];
           arg_array[0].primary = (void*)((float*)config->a_scales + i_m * bm);
@@ -149,21 +239,92 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
         }
     };
     if (config->c_group > 0) {
-      sfc_ca_gemm_run_groups(config, Kb_per_layer, task);
+      sfc_ca_gemm_run_groups(config, task);
+    } else if (config->thread_chunk > 0) {
+      // Same static task range as omp for, but all K rounds per chunk of G tiles so C stays in L2.
+      const long n_tasks = Mb * Nb * K_layers, T = omp_get_num_threads(), t = omp_get_thread_num();
+      const long q = n_tasks / T, r = n_tasks % T;
+      const long t0 = t * q + std::min(t, r), t1 = t0 + q + (t < r ? 1 : 0);
+      for (long c0 = t0; c0 < t1; c0 += config->thread_chunk) {
+        const long c1 = std::min(t1, c0 + config->thread_chunk);
+        for (int i_r = 0; i_r < K_rounds_per_layer; i_r++)
+          for (long i_sfc = c0; i_sfc < c1; i_sfc++) task(i_r, (int)i_sfc);
+      }
     } else {
-      for (int i_k = 0; i_k < Kb_per_layer; i_k += brcount) {
+      for (int i_r = 0; i_r < K_rounds_per_layer; i_r++) {
 #pragma omp for nowait
-        for (int i_sfc = 0; i_sfc < Mb * Nb * K_layers; i_sfc++) task(i_k, i_sfc);
+        for (int i_sfc = 0; i_sfc < Mb * Nb * K_layers; i_sfc++) task(i_r, i_sfc);
         if (config->round_barrier) {
 #pragma omp barrier
         }
       }
     }
     if (g_thread_done) g_thread_done[omp_get_thread_num()] = getTime();
+    if constexpr (skip_c_reduction == 0) {
+      if (config->red_mode == 1 || config->red_mode == 3 || config->red_mode == 4) {
+        // Each thread reduces tiles of its own static task range, reading the partial it computed itself first.
+        const long MbNb = Mb * Nb, n_tasks = MbNb * K_layers, T = omp_get_num_threads(), t = omp_get_thread_num();
+        const long q = n_tasks / T, r = n_tasks % T, G = config->red_grain;
+        const long t0 = t * q + std::min(t, r), t1 = t0 + q + (t < r ? 1 : 0);
+        auto copy = [&](long l, long off) { return (l > 0) ? (CType *)scratch_C[l - 1] + off : (CType *)C + off; };
+        auto tile_off = [&](long s) { int i_m, i_n; sfc_ca_gemm_extract_indices_from_sfc(&i_m, &i_n, sfc_index_map, (int)s, index_tsize); return c_tile_offset(config, s, i_m, i_n); };
+        const long D = config->red_pf_dist;
+        const int pf_hint = (int)config->red_pf_hint;
+        const bool nt = config->red_nt != 0;
+#pragma omp barrier
+        if (config->red_mode == 4) {
+#pragma omp for nowait
+          for (long s = 0; s < MbNb; s++) {
+            const long off = tile_off(s);
+            const void *src[16], *pf[16];
+            int npf = 0;
+            for (long o = 0; o < K_layers; o++) src[o] = copy(o, off);
+            if (D > 0 && s + D < MbNb) { const long poff = tile_off(s + D); for (long o = 0; o < K_layers; o++) pf[npf++] = copy(o, poff); }
+            sfc_reduce_bf16_tile((void *)((CType *)C + off), src, (int)K_layers, bm * bn, pf, npf, pf_hint, nt);
+          }
+          if (nt) _mm_sfence();
+#pragma omp barrier
+        } else if (config->red_mode == 1) {
+          // Backwards: the most recently written (cache-hot) tiles first.
+          for (long i = t1 - 1; i >= t0; i--) {
+            const long l = i / MbNb, s = i % MbNb;
+            if ((s / G) % K_layers != l) continue;
+            const long off = tile_off(s);
+            const void *src[16], *pf[16];
+            int n = 0, npf = 0;
+            src[n++] = copy(l, off);
+            for (long o = 0; o < K_layers; o++) if (o != l) src[n++] = copy(o, off);
+            // Prefetch the other layers' partials of the tile D steps ahead when it is also ours.
+            const long ip = i - D;
+            if (D > 0 && ip >= t0 && ip / MbNb == l && ((ip % MbNb) / G) % K_layers == l) {
+              const long poff = tile_off(ip % MbNb);
+              for (long o = 0; o < K_layers; o++) if (o != l || config->red_pf_all) pf[npf++] = copy(o, poff);
+            }
+            sfc_reduce_bf16_tile((void *)((CType *)C + off), src, n, bm * bn, pf, npf, pf_hint, nt);
+          }
+          if (nt) _mm_sfence();
+        } else {
+          // Level h: copy b += copy b+h for b % 2h == 0, done by the owners of b and b+h (alternating grains).
+          for (long h = 1; h < K_layers; h *= 2) {
+            for (long i = t0; i < t1; i++) {
+              const long l = i / MbNb, s = i % MbNb, b = l - l % (2 * h);
+              if (b + h >= K_layers || (l != b && l != b + h) || ((s / G) % 2 == 0 ? b : b + h) != l) continue;
+              int i_m, i_n;
+              sfc_ca_gemm_extract_indices_from_sfc(&i_m, &i_n, sfc_index_map, (int)s, index_tsize);
+              const long off = c_tile_offset(config, s, i_m, i_n);
+              const void *src[2] = {copy(l, off), copy(l == b ? b + h : b, off)};
+              sfc_reduce_bf16_tile((void *)copy(b, off), src, 2, bm * bn);
+            }
+#pragma omp barrier
+          }
+        }
+      }
+    }
     if (tilerelease_kernel != NULL) tilerelease_kernel(NULL);
+    if (c_sink) libxsmm_free(c_sink);
   }
   if constexpr (skip_c_reduction == 0) {
-    if (K_layers > 1) {
+    if (K_layers > 1 && config->red_mode == 0) {
       #pragma omp parallel for
       for (int i_red = 0; i_red < Mb*Nb; i_red++) {
         int i_m, i_n;
@@ -297,9 +458,7 @@ template<typename DType, int skip_c_reduction = 0>
 void run_gemm_locked(gemm_config_t *config, DType *A, DType *B, typename output_type<DType>::type *C) {
   using CType = typename output_type<DType>::type;
   const long M = config->M, K = config->K, Mb = config->Mb, Nb = config->Nb, Kb = config->Kb;
-  const long bm = config->bm, bn = config->bn, bk = config->bk, K_layers = config->K_layers, brcount = config->brcount;
-  const long Kb_per_layer = (Kb + K_layers - 1) / K_layers;
-  const long Kb_last_layer = Kb - (K_layers - 1) * Kb_per_layer;
+  const long bm = config->bm, bn = config->bn, bk = config->bk, K_layers = config->K_layers, R = config->k_rounds;
   const int contributions = (int)config->c_contributions;
   unsigned char *sfc_index_map = config->sfc_index_map;
   const unsigned int index_tsize = config->index_tsize;
@@ -322,27 +481,25 @@ void run_gemm_locked(gemm_config_t *config, DType *A, DType *B, typename output_
     // keeps them on different tiles at any moment, without changing which tiles a thread computes.
     const long rot = (config->lock_stagger && n > 0) ? ((lo / (Mb * Nb)) * n) / K_layers : 0;
     if (tileconfig_kernel != NULL) tileconfig_kernel(NULL);
-    for (long i_k = 0; i_k < Kb_per_layer; i_k += brcount) {
+    for (long i_r = 0; i_r < R; i_r++) {
       for (long q = 0; q < n; q++) {
         const long i_sfc = lo + (q + rot) % n;
         int i_m, i_n;
         sfc_ca_gemm_extract_indices_from_sfc(&i_m, &i_n, sfc_index_map, i_sfc % (Mb * Nb), index_tsize);
-        const long i_k_layer = i_sfc / (Mb * Nb);
-        const long kb_layer = (i_k_layer == K_layers - 1) ? Kb_last_layer : Kb_per_layer;
-        long brcount_use = std::min(brcount, kb_layer - i_k);
+        const long rnd = (i_sfc / (Mb * Nb)) * R + i_r, k0 = config->rnd_k0[rnd];
+        long brcount_use = config->rnd_bc[rnd];
         if (brcount_use <= 0) continue;
         libxsmm_gemm_param gemm_param;
         gemm_param.op.tertiary = (void *)&brcount_use;
         if (config->round_major) {
-          const long rm_round = (i_k_layer * Kb_per_layer + i_k) / brcount;
-          gemm_param.a.primary = (void *)(A + rm_round * M * brcount * bk + i_m * brcount * bk * bm);
-          gemm_param.b.primary = (void *)(B + rm_round * config->N * brcount * bk + i_n * brcount * bk * bn);
+          gemm_param.a.primary = (void *)(A + k0 * M * bk + i_m * brcount_use * bk * bm);
+          gemm_param.b.primary = (void *)(B + k0 * config->N * bk + i_n * brcount_use * bk * bn);
         } else {
-          gemm_param.a.primary = (void *)(A + i_m * K * bm + (i_k_layer * Kb_per_layer + i_k) * bk * bm);
-          gemm_param.b.primary = (void *)(B + i_n * K * bn + (i_k_layer * Kb_per_layer + i_k) * bk * bn);
+          gemm_param.a.primary = (void *)(A + i_m * K * bm + k0 * bk * bm);
+          gemm_param.b.primary = (void *)(B + i_n * K * bn + k0 * bk * bn);
         }
         gemm_param.c.primary = c_part;
-        brgemm_kernel(&gemm_param);
+        config->rnd_partial_kernel[rnd](&gemm_param);
         if constexpr (skip_c_reduction == 0) {
           CType *c_tile = C + c_tile_offset(config, i_sfc % (Mb * Nb), i_m, i_n);
           c_tile_sync_t *s = &sync[i_n * Mb + i_m];
@@ -633,17 +790,38 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
     }
   }
   if (gemm_cfg->round_major) {
-    const long brc = gemm_cfg->brcount, blk = bk * bm;
+    // Round j (K blocks [k0, k0+bc)) becomes [Pb][bc] blocks starting at block k0*Pb.
+    std::vector<long> r_k0(Kb), r_bc(Kb);
+    for (long j = 0; j < K_layers * gemm_cfg->k_rounds; j++)
+      for (long kb = gemm_cfg->rnd_k0[j]; kb < gemm_cfg->rnd_k0[j] + gemm_cfg->rnd_bc[j]; kb++) { r_k0[kb] = gemm_cfg->rnd_k0[j]; r_bc[kb] = gemm_cfg->rnd_bc[j]; }
     DType *tmp = (DType *)libxsmm_aligned_malloc(LIBXSMM_MAX(M, N) * K * sizeof(DType), ALIGNMENT_SIZE);
-    auto repack = [&](DType *buf, long Pb) {
+    auto repack = [&](DType *buf, long Pb, long blk) {
       memcpy(tmp, buf, Pb * Kb * blk * sizeof(DType));
 #pragma omp parallel for collapse(2)
       for (long p = 0; p < Pb; p++)
         for (long kb = 0; kb < Kb; kb++)
-          memcpy(buf + (((kb / brc) * Pb + p) * brc + kb % brc) * blk, tmp + (p * Kb + kb) * blk, blk * sizeof(DType));
+          memcpy(buf + (r_k0[kb] * Pb + p * r_bc[kb] + kb - r_k0[kb]) * blk, tmp + (p * Kb + kb) * blk, blk * sizeof(DType));
     };
-    for (i = 0; i < n_layers; i++) { repack(A[i], Mb); repack(B[i], Nb); }
+    for (i = 0; i < n_layers; i++) { repack(A[i], Mb, bk * bm); repack(B[i], Nb, bk * bn); }
     libxsmm_free(tmp);
+  }
+  // Experiment: move the A/B K-slice of K-layer l (contiguous in round-major layout) to NUMA node l.
+  if (getenv("SFC_CA_GEMM_EXP_BIND_KLAYERS") && atoi(getenv("SFC_CA_GEMM_EXP_BIND_KLAYERS")) > 0 && gemm_cfg->round_major) {
+    long moved = 0, failed = 0;
+    for (i = 0; i < n_layers; i++) {
+      for (long l = 0; l < K_layers; l++) {
+        unsigned long mask = 1UL << l;
+        const long kb0 = gemm_cfg->rnd_k0[l * gemm_cfg->k_rounds], kb1 = (l + 1 < K_layers) ? gemm_cfg->rnd_k0[(l + 1) * gemm_cfg->k_rounds] : Kb;
+        for (int ab = 0; ab < 2; ab++) {
+          const long P = ab ? N : M;
+          char *base = (char *)(ab ? B[i] : A[i]) + kb0 * bk * P * (long)sizeof(DType);
+          const long len = (kb1 - kb0) * bk * P * (long)sizeof(DType);
+          // MPOL_BIND=2, MPOL_MF_STRICT|MPOL_MF_MOVE=3
+          if (syscall(SYS_mbind, base, len, 2, &mask, 64, 3) == 0) moved += len; else failed++;
+        }
+      }
+    }
+    printf("Experiment: A/B slice of K-layer l bound to NUMA node l (%.1f GB moved, %ld failures)\n", moved / 1e9, failed);
   }
   // Permute C tiles between [Nb][Mb] order and SFC order (to_sfc = 0 is the inverse).
   auto permute_c = [&](CType *dst, const CType *src, bool to_sfc) {
@@ -663,6 +841,40 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
       permute_c(C[i], tmp, true);
     }
     libxsmm_free(tmp);
+  }
+  // Experiment: move each thread's C tiles (contiguous with C_SFC under the static task split) to that thread's NUMA node.
+  if (getenv("SFC_CA_GEMM_EXP_BIND_C") && atoi(getenv("SFC_CA_GEMM_EXP_BIND_C")) > 0 && gemm_cfg->c_sfc) {
+    const long MbNb = Mb * Nb, n_tasks = MbNb * K_layers, blk_bytes = bm * bn * (long)sizeof(CType);
+    CType **scr = (CType **)gemm_cfg->gemm_scratch;
+    long moved = 0, failed = 0;
+#pragma omp parallel reduction(+ : moved, failed)
+    {
+      const long T = omp_get_num_threads(), t = omp_get_thread_num(), q = n_tasks / T, r = n_tasks % T;
+      const long t0 = t * q + std::min(t, r), t1 = t0 + q + (t < r ? 1 : 0);
+      unsigned cpu = 0, node = 0;
+      syscall(SYS_getcpu, &cpu, &node, NULL);
+      unsigned long mask = 1UL << node;
+      auto bind = [&](CType *base, long s0, long s1) {
+        const uintptr_t a0 = ((uintptr_t)base + s0 * blk_bytes) & ~(uintptr_t)4095, a1 = (uintptr_t)base + s1 * blk_bytes;
+        // MPOL_BIND=2, MPOL_MF_MOVE=2
+        if (syscall(SYS_mbind, (void *)a0, a1 - a0, 2, &mask, 64, 2) == 0) moved += a1 - a0; else failed++;
+      };
+      for (long s0 = t0; s0 < t1;) {
+        const long l = s0 / MbNb, s1 = std::min(t1, (l + 1) * MbNb);
+        if (l == 0) { for (long li = 0; li < n_layers; li++) bind(C[li], s0 % MbNb, s1 - l * MbNb); }
+        else if (scr[l - 1] != NULL) bind(scr[l - 1], s0 % MbNb, s1 - l * MbNb);
+        s0 = s1;
+      }
+    }
+    printf("Experiment: C tiles bound to the owning thread's NUMA node (%.2f GB, %ld failures)\n", moved / 1e9, failed);
+  }
+
+  if (getenv("SFC_CA_GEMM_PRINT_BUFS")) {
+    for (i = 0; i < n_layers; i++)
+      printf("BUF layer %ld A %p %ld B %p %ld C %p %ld\n", i, (void *)A[i], M * K * (long)sizeof(DType), (void *)B[i],
+             N * K * (long)sizeof(DType), (void *)C[i], M * N * (long)sizeof(CType));
+    printf("BUFCFG Mb %ld Nb %ld Kb %ld brcount %ld bm %ld bn %ld bk %ld round_major %ld a_mpanel %ld\n", Mb, Nb, Kb,
+           gemm_cfg->brcount, bm, bn, bk, gemm_cfg->round_major, gemm_cfg->a_mpanel);
   }
 
   // Warmup iteration
@@ -727,12 +939,14 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
 #ifdef __linux__
   for (int fd : cyc_fd) if (fd >= 0) { ioctl(fd, PERF_EVENT_IOC_RESET, 0); ioctl(fd, PERF_EVENT_IOC_ENABLE, 0); }
 #endif
+  perf_ctl("enable\n");
   auto t_start = getTime();
   for (long it = 0; it < n_iters; it++) {
     if (skip_reduction) run_gemm_n_layers_no_reduction<DType>(n_layers, gemm_cfg, A, B, C);
     else run_gemm_n_layers<DType>(n_layers, gemm_cfg, A, B, C);
   }
   auto t_end = getTime();
+  perf_ctl("disable\n");
   double cyc_sum = 0.0;
   int n_cyc = 0;
 #ifdef __linux__

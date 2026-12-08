@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <cmath>
+#include <map>
 #include <omp.h>
 #include <immintrin.h>
 #ifdef __linux__
@@ -38,9 +39,10 @@
 #include "sfc_utils.h"
 #include "sfc_ca_gemm_heuristics.h"
 #include "sfc_ca_gemm_heuristics.h"
-// ALIGNEMNET SIZE is 2 MB
-
+// ALIGNEMNET SIZE is 2 MB by default (override with -DALIGNMENT_SIZE=64)
+#ifndef ALIGNMENT_SIZE
 #define ALIGNMENT_SIZE (2 * 1024 * 1024)
+#endif
 
 // Forward declarations
 template<typename DType> libxsmm_datatype sfc_ca_gemm_get_libxsmm_dtype();
@@ -171,6 +173,13 @@ typedef struct
   libxsmm_meltwfunction_binary c_acc_kernel;    // later contributions: C += partial
   long pf_c_dist;                               // SFC_CA_GEMM_PF_C=d: T1-prefetch the C tile d tasks ahead (0 = off)
   long pf_c_write;                              // SFC_CA_GEMM_PF_C_HINT=w: PREFETCHW (write intent, to L1) instead of T1
+  long pf_ab_dist;                              // SFC_CA_GEMM_PF_AB=d: prefetch the new A/B panel of the task d ahead (round-major)
+  long pf_ab_hint;                              // SFC_CA_GEMM_PF_AB_HINT=0/1/2: T0/T1/T2 (default T1)
+  long pf_ab_all;                               // SFC_CA_GEMM_PF_AB_ALL=1: prefetch both panels, not only the new one
+  long pf_ab_mode, pf_ab_n;                     // SFC_CA_GEMM_PF_AB_MODE=all|head|page|stride, _N: first N lines / first N per 4 KB page / every N-th
+  long exp_c_sink;                              // experiment: every BRGEMM writes a thread-private C tile (results invalid)
+  long exp_ab_sink;                             // experiment: every BRGEMM reads A/B panel 0 of its K round (results invalid)
+  long thread_chunk;                            // SFC_CA_GEMM_THREAD_CHUNK=G: each thread runs all K rounds on G consecutive tiles (C kept in L2)
   long force_beta0;                             // experiment: BETA_0 in every kbf round, no C read-back (results invalid)
   long round_barrier;                           // experiment: SFC_CA_GEMM_ROUND_BARRIER=1 syncs all threads after each K round
   long round_major;                             // experiment: SFC_CA_GEMM_ROUND_MAJOR=1 stores A/B as [Kb/brcount][panel][brcount] blocks
@@ -179,6 +188,20 @@ typedef struct
   long c_group_layered;
   long c_sfc;                                   // experiment: SFC_CA_GEMM_C_SFC=1 stores blocked C tiles in SFC order
   long a_mpanel;                                // experiment: SFC_CA_GEMM_A_MPANEL=1 stores A blocks as [bm/16][bk/2][16][2] (lda=16)
+  // K split: every layer has k_rounds rounds; layer sizes and round brcounts differ by at most 1 block.
+  long k_rounds;
+  long *rnd_k0, *rnd_bc;                        // [K_layers][k_rounds]: first global K block and brcount of the round
+  libxsmm_gemmfunction *rnd_kernel;             // [K_layers][k_rounds]: BRGEMM whose unroll hint equals rnd_bc
+  libxsmm_gemmfunction *rnd_partial_kernel;     // same for the lock-based variant
+  // SFC_CA_GEMM_REDUCTION=owner|fine|tree (blocked BF16 C, K_layers > 1): 1 = end-of-GEMM, each tile reduced by the thread
+  // that computed one of its partials (own piece first); 2 = per-tile, by the last layer to finish it; 3 = pairwise tree.
+  long red_mode;
+  long red_grain;                               // SFC_CA_GEMM_RED_GRAIN: consecutive tiles per owner choice (owner/tree)
+  c_tile_sync_t *red_sync;                      // fine: per-tile count of finished layers
+  long cldemote_c;                              // SFC_CA_GEMM_CLDEMOTE_C: 1 = demote C tile to LLC after its last round, 2 = after every round
+  long red_pf_dist, red_pf_hint, red_pf_all;    // SFC_CA_GEMM_RED_PF=D tiles ahead, _HINT 0/1/2 = T0/T1/T2, _ALL=1 also own partial (owner/vec)
+  long red_nt;                                  // SFC_CA_GEMM_RED_NT=1: streaming stores of the reduced C (owner/vec)
+  long first_beta0;                             // SFC_CA_GEMM_FIRST_BETA0=1: BETA_0 BRGEMM in K round 0 instead of zeroing C
 } gemm_config_t;
 
 // Element offset of blocked C tile (i_m, i_n) whose SFC position is s.
@@ -289,23 +312,86 @@ gemm_config_t *setup_gemm_config(
   config->round_barrier = (getenv("SFC_CA_GEMM_ROUND_BARRIER") && atoi(getenv("SFC_CA_GEMM_ROUND_BARRIER")) > 0) ? 1 : 0;
   if (config->round_barrier) printf("Experiment: barrier after every K round (run_gemm only)\n");
   config->round_major = (getenv("SFC_CA_GEMM_ROUND_MAJOR") && atoi(getenv("SFC_CA_GEMM_ROUND_MAJOR")) > 0) ? 1 : 0;
-  if (config->round_major && (unblocked_bc > 0 || Kb % brcount != 0 || Kb_per_layer % brcount != 0)) {
-    printf("SFC_CA_GEMM_ROUND_MAJOR needs blocked B/C and brcount dividing the per-layer K blocks; disabled\n");
+  if (config->round_major && unblocked_bc > 0) {
+    printf("SFC_CA_GEMM_ROUND_MAJOR needs blocked B/C; disabled\n");
     config->round_major = 0;
   }
-  if (config->round_major) printf("Experiment: round-major A/B layout (%ld K blocks per round contiguous across panels)\n", brcount);
+  if (config->round_major) printf("Experiment: round-major A/B layout (each round's K blocks contiguous across panels)\n");
   config->c_sfc = (getenv("SFC_CA_GEMM_C_SFC") && atoi(getenv("SFC_CA_GEMM_C_SFC")) > 0) ? 1 : 0;
   if (config->c_sfc && (unblocked_bc > 0 || Mb % m_step != 0 || Nb % n_step != 0)) {
     printf("SFC_CA_GEMM_C_SFC needs blocked C and m_step/n_step dividing Mb/Nb; disabled\n");
     config->c_sfc = 0;
   }
   if (config->c_sfc) printf("Experiment: C tiles stored contiguously in SFC order\n");
+  config->red_mode = 0;
+  if (red_env != NULL && K_layers > 1 && !config->locked_reduction) {
+    const long m = !strcmp(red_env, "owner") ? 1 : !strcmp(red_env, "fine") ? 2 : !strcmp(red_env, "tree") ? 3 : !strcmp(red_env, "vec") ? 4 : 0;
+    if (m > 0 && (unblocked_bc > 0 || dequant_f32 || sizeof(CType) != 2 || (bm * bn) % 32 != 0 || K_layers > 16)) {
+      printf("SFC_CA_GEMM_REDUCTION=%s needs blocked BF16 C, no dequant, K_layers <= 16; using the end-of-GEMM reduction\n", red_env);
+    } else {
+      config->red_mode = m;
+    }
+  }
+  config->red_grain = getenv("SFC_CA_GEMM_RED_GRAIN") ? std::max(1L, atol(getenv("SFC_CA_GEMM_RED_GRAIN"))) : 2;
+  config->cldemote_c = getenv("SFC_CA_GEMM_CLDEMOTE_C") ? atol(getenv("SFC_CA_GEMM_CLDEMOTE_C")) : 0;
+  config->red_pf_dist = getenv("SFC_CA_GEMM_RED_PF") ? std::max(0L, atol(getenv("SFC_CA_GEMM_RED_PF"))) : 0;
+  config->red_pf_hint = getenv("SFC_CA_GEMM_RED_PF_HINT") ? atol(getenv("SFC_CA_GEMM_RED_PF_HINT")) : 0;
+  config->red_pf_all = (getenv("SFC_CA_GEMM_RED_PF_ALL") && atoi(getenv("SFC_CA_GEMM_RED_PF_ALL")) > 0) ? 1 : 0;
+  config->red_nt = (getenv("SFC_CA_GEMM_RED_NT") && atoi(getenv("SFC_CA_GEMM_RED_NT")) > 0) ? 1 : 0;
+  if ((config->red_mode == 1 || config->red_mode == 4) && (config->red_pf_dist > 0 || config->red_nt))
+    printf("Reduction: prefetch %ld tile(s) ahead (T%ld%s), %s stores\n", config->red_pf_dist, config->red_pf_hint,
+           config->red_pf_all ? ", incl. own partial" : "", config->red_nt ? "streaming" : "regular");
+  if (config->cldemote_c > 0) printf("Experiment: CLDEMOTE of C tiles after %s\n", config->cldemote_c == 1 ? "their last K round" : "every K round");
+  config->red_sync = NULL;
+  if (config->red_mode == 2) {
+    config->red_sync = (c_tile_sync_t *)libxsmm_aligned_malloc((size_t)Mb * Nb * sizeof(c_tile_sync_t), 64);
+    memset((void *)config->red_sync, 0, (size_t)Mb * Nb * sizeof(c_tile_sync_t));
+  }
+  if (config->red_mode > 0)
+    printf("C reduction: %s (grain %ld tiles)\n", config->red_mode == 1 ? "end-of-GEMM, owner computes, own partial first"
+           : config->red_mode == 2 ? "fine-grained, last layer to finish a tile reduces it, own partial first"
+           : config->red_mode == 3 ? "pairwise tree, owner computes" : "end-of-GEMM, AVX-512, same parallel region", config->red_grain);
   if (K_rounds_per_layer == 1 || config->force_beta0) l_flags |= LIBXSMM_GEMM_FLAG_BETA_0;
   if (use_nts > 0) l_flags |= LIBXSMM_GEMM_FLAG_ALIGN_C_NTS_HINT;
   config->zero_kernel = libxsmm_dispatch_meltw_unary(LIBXSMM_MELTW_TYPE_UNARY_XOR, l_unary_shape, LIBXSMM_MELTW_FLAG_UNARY_NONE);
   config->tileconfig_kernel = libxsmm_dispatch_tilecfg_gemm(l_shape, l_tc_flags);
   config->tilerelease_kernel = libxsmm_dispatch_tilecfg_gemm(l_shape, l_tr_flags);
   config->brgemm_kernel = libxsmm_dispatch_brgemm(l_shape, l_flags, l_prefetch_flags, l_brconfig);
+  // Balanced K split: layer sizes differ by <= 1 block, every layer has K_rounds_per_layer rounds whose
+  // brcounts differ by <= 1; each round gets a BRGEMM JITed for exactly its brcount (fully unrolled path).
+  config->k_rounds = K_rounds_per_layer;
+  config->first_beta0 = (getenv("SFC_CA_GEMM_FIRST_BETA0") && atoi(getenv("SFC_CA_GEMM_FIRST_BETA0")) > 0 &&
+                         K_rounds_per_layer > 1 && !config->force_beta0) ? 1 : 0;
+  if (config->first_beta0) printf("K round 0 uses a BETA_0 BRGEMM (no C zeroing)\n");
+  config->rnd_k0 = new long[K_layers * K_rounds_per_layer];
+  config->rnd_bc = new long[K_layers * K_rounds_per_layer];
+  config->rnd_kernel = new libxsmm_gemmfunction[K_layers * K_rounds_per_layer];
+  config->rnd_partial_kernel = new libxsmm_gemmfunction[K_layers * K_rounds_per_layer];
+  {
+    const long R = K_rounds_per_layer;
+    std::map<std::pair<long, int>, libxsmm_gemmfunction> kernels;
+    for (long l = 0, k0 = 0; l < K_layers; l++) {
+      const long kb_l = Kb / K_layers + (l < Kb % K_layers ? 1 : 0);
+      for (long r = 0; r < R; r++) {
+        const long bc = kb_l / R + (r < kb_l % R ? 1 : 0);
+        const int b0 = (config->first_beta0 && r == 0) ? 1 : 0;
+        config->rnd_k0[l * R + r] = k0;
+        config->rnd_bc[l * R + r] = bc;
+        k0 += bc;
+        if (bc > 0 && kernels.find({bc, b0}) == kernels.end()) {
+          auto br = libxsmm_create_gemm_batch_reduce_config(LIBXSMM_GEMM_BATCH_REDUCE_STRIDE, bm * bk * sizeof(DType), (unblocked_bc == 1) ? bk * sizeof(DType) : bk * bn * sizeof(DType), bc);
+          kernels[{bc, b0}] = libxsmm_dispatch_brgemm(l_shape, b0 ? (l_flags | LIBXSMM_GEMM_FLAG_BETA_0) : l_flags, l_prefetch_flags, br);
+        }
+        config->rnd_kernel[l * R + r] = (bc > 0) ? kernels[{bc, b0}] : NULL;
+      }
+    }
+    if (Kb % (K_layers * R) != 0) {
+      printf("Uneven K split: %ld K blocks over %ld layer(s) x %ld rounds, brcounts", Kb, K_layers, R);
+      long prev = -1;
+      for (auto &kv : kernels) if (kv.first.first != prev) { printf(" %ld", kv.first.first); prev = kv.first.first; }
+      printf(" (one BRGEMM per brcount)\n");
+    }
+  }
   auto l_binary_shape = libxsmm_create_meltw_binary_shape(bm, (unblocked_bc == 0) ? bn : ((K_layers > 2) ? 1 : bn), (unblocked_bc > 0) ? M : bm, (unblocked_bc > 0) ? M : bm, (unblocked_bc > 0) ? M : bm, dtype_out, dtype_out, dtype_out, dtype_comp);
   config->l_add_kernel = libxsmm_dispatch_meltw_binary(LIBXSMM_MELTW_TYPE_BINARY_ADD, l_binary_shape, LIBXSMM_MELTW_FLAG_BINARY_NONE);
   auto l_reduce_shape = libxsmm_create_meltw_unary_shape((unblocked_bc > 0) ? bm : bm * bn, n_out_copies, M * N, (unblocked_bc > 0) ? bm : bm * bn, dtype_out, dtype_out, dtype_comp);
@@ -361,14 +447,18 @@ gemm_config_t *setup_gemm_config(
                    LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG | LIBXSMM_GEMM_FLAG_BETA_0;
     auto p_shape = libxsmm_create_gemm_shape(bm, bn, bk, lda_A, bk, bm, dtype, dtype, dtype_comp, dtype_comp);
     config->brgemm_partial_kernel = libxsmm_dispatch_brgemm(p_shape, p_flags, LIBXSMM_GEMM_PREFETCH_NONE, l_brconfig);
+    for (long j = 0; j < K_layers * K_rounds_per_layer; j++) {
+      auto br = libxsmm_create_gemm_batch_reduce_config(LIBXSMM_GEMM_BATCH_REDUCE_STRIDE, bm * bk * sizeof(DType), bk * bn * sizeof(DType), config->rnd_bc[j]);
+      config->rnd_partial_kernel[j] = (config->rnd_bc[j] > 0) ? libxsmm_dispatch_brgemm(p_shape, p_flags, LIBXSMM_GEMM_PREFETCH_NONE, br) : NULL;
+    }
     config->tileconfig_kernel = libxsmm_dispatch_tilecfg_gemm(p_shape, l_tc_flags);
     config->tilerelease_kernel = libxsmm_dispatch_tilecfg_gemm(p_shape, l_tr_flags);
     auto c_copy_shape = libxsmm_create_meltw_unary_shape(bm * bn, 1, bm * bn, bm * bn, dtype_comp, dtype_out, dtype_comp);
     config->c_copy_kernel = libxsmm_dispatch_meltw_unary(LIBXSMM_MELTW_TYPE_UNARY_IDENTITY, c_copy_shape, LIBXSMM_MELTW_FLAG_UNARY_NONE);
     auto c_acc_shape = libxsmm_create_meltw_binary_shape(bm * bn, 1, bm * bn, bm * bn, bm * bn, dtype_comp, dtype_out, dtype_out, dtype_comp);
     config->c_acc_kernel = libxsmm_dispatch_meltw_binary(LIBXSMM_MELTW_TYPE_BINARY_ADD, c_acc_shape, LIBXSMM_MELTW_FLAG_BINARY_NONE);
-    const long Kb_last_layer = Kb - (K_layers - 1) * Kb_per_layer;
-    config->c_contributions = (K_layers - 1) * K_rounds_per_layer + (Kb_last_layer + brcount - 1) / brcount;
+    config->c_contributions = 0;
+    for (long j = 0; j < K_layers * K_rounds_per_layer; j++) config->c_contributions += (config->rnd_bc[j] > 0) ? 1 : 0;
     config->c_tile_sync = (c_tile_sync_t *)libxsmm_aligned_malloc((size_t)Mb * Nb * sizeof(c_tile_sync_t), 64);
     memset((void *)config->c_tile_sync, 0, (size_t)Mb * Nb * sizeof(c_tile_sync_t));
     config->c_comp_size = (size_t)LIBXSMM_TYPESIZE(dtype_comp);
@@ -388,6 +478,22 @@ gemm_config_t *setup_gemm_config(
   config->pf_c_write = (getenv("SFC_CA_GEMM_PF_C_HINT") && getenv("SFC_CA_GEMM_PF_C_HINT")[0] == 'w') ? 1 : 0;
   if (config->pf_c_dist > 0)
     printf("C-tile %s prefetch %ld task(s) ahead (run_gemm only)\n", config->pf_c_write ? "PREFETCHW" : "T1", config->pf_c_dist);
+  config->pf_ab_dist = getenv("SFC_CA_GEMM_PF_AB") ? std::max(0L, atol(getenv("SFC_CA_GEMM_PF_AB"))) : 0;
+  config->pf_ab_hint = getenv("SFC_CA_GEMM_PF_AB_HINT") ? atol(getenv("SFC_CA_GEMM_PF_AB_HINT")) : 1;
+  config->pf_ab_all = (getenv("SFC_CA_GEMM_PF_AB_ALL") && atoi(getenv("SFC_CA_GEMM_PF_AB_ALL")) > 0) ? 1 : 0;
+  {
+    const char *m = getenv("SFC_CA_GEMM_PF_AB_MODE");
+    config->pf_ab_mode = !m ? 0 : !strcmp(m, "head") ? 1 : !strcmp(m, "page") ? 2 : !strcmp(m, "stride") ? 3 : 0;
+    config->pf_ab_n = getenv("SFC_CA_GEMM_PF_AB_N") ? std::max(1L, atol(getenv("SFC_CA_GEMM_PF_AB_N"))) : 1;
+  }
+  config->exp_c_sink = (getenv("SFC_CA_GEMM_EXP_C_SINK") && atoi(getenv("SFC_CA_GEMM_EXP_C_SINK")) > 0) ? 1 : 0;
+  config->exp_ab_sink = (getenv("SFC_CA_GEMM_EXP_AB_SINK") && atoi(getenv("SFC_CA_GEMM_EXP_AB_SINK")) > 0) ? 1 : 0;
+  config->thread_chunk = (getenv("SFC_CA_GEMM_THREAD_CHUNK") && K_rounds_per_layer > 1) ? std::max(0L, atol(getenv("SFC_CA_GEMM_THREAD_CHUNK"))) : 0;
+  if (config->thread_chunk > 0) printf("Per-thread C chunks: all %ld K rounds per %ld tiles (%.0f KiB of C)\n", K_rounds_per_layer, config->thread_chunk, config->thread_chunk * bm * bn * (double)sizeof(CType) / 1024.0);
+  if (config->exp_c_sink || config->exp_ab_sink)
+    printf("Experiment (results invalid):%s%s\n", config->exp_c_sink ? " thread-private C sink" : "", config->exp_ab_sink ? " A/B panel 0 only" : "");
+  if (config->pf_ab_dist > 0)
+    printf("A/B panel T%ld prefetch %ld task(s) ahead%s (run_gemm, round-major only)\n", config->pf_ab_hint, config->pf_ab_dist, config->pf_ab_all ? ", both panels" : "");
 
   return config;
 }

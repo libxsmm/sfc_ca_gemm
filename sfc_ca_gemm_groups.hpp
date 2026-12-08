@@ -22,8 +22,7 @@
 #include <algorithm>
 
 inline void sfc_ca_gemm_setup_groups(gemm_config_t *config, double c_tile_bytes) {
-  const long Kb_per_layer = (config->Kb + config->K_layers - 1) / config->K_layers;
-  const long K_rounds = (Kb_per_layer + config->brcount - 1) / config->brcount;
+  const long K_rounds = config->k_rounds;
   const char *g = getenv("SFC_CA_GEMM_C_GROUP");
   const char *b = getenv("SFC_CA_GEMM_C_GROUP_BARRIER");
   const char *l = getenv("SFC_CA_GEMM_C_GROUP_LAYERED");
@@ -36,10 +35,10 @@ inline void sfc_ca_gemm_setup_groups(gemm_config_t *config, double c_tile_bytes)
            config->c_group_layered ? ", layers interleaved" : "", config->c_group_barrier ? "on" : "off");
 }
 
-// Called inside the parallel region of run_gemm; task(i_k, i_sfc) is the per-tile BRGEMM body.
+// Called inside the parallel region of run_gemm; task(i_round, i_sfc) is the per-tile BRGEMM body.
 template <typename Task>
-void sfc_ca_gemm_run_groups(const gemm_config_t *config, long Kb_per_layer, Task &&task) {
-  const long MbNb = config->Mb * config->Nb, KL = config->K_layers, brcount = config->brcount;
+void sfc_ca_gemm_run_groups(const gemm_config_t *config, Task &&task) {
+  const long MbNb = config->Mb * config->Nb, KL = config->K_layers, R = config->k_rounds;
   if (config->c_group_layered) {
     // Each group covers the same tile range in every layer: tasks are ordered [layer][tile] within
     // the group, so the static split hands each layer's sub-range to its own team of ~T/KL threads.
@@ -47,9 +46,9 @@ void sfc_ca_gemm_run_groups(const gemm_config_t *config, long Kb_per_layer, Task
     for (long t0 = 0; t0 < MbNb; t0 += g_tiles) {
       const long len = std::min(g_tiles, MbNb - t0);
       const int n = (int)(len * KL);
-      for (long i_k = 0; i_k < Kb_per_layer; i_k += brcount) {
+      for (long i_r = 0; i_r < R; i_r++) {
 #pragma omp for nowait
-        for (int j = 0; j < n; j++) task((int)i_k, (int)((j / len) * MbNb + t0 + j % len));
+        for (int j = 0; j < n; j++) task((int)i_r, (int)((j / len) * MbNb + t0 + j % len));
       }
       if (config->c_group_barrier) {
 #pragma omp barrier
@@ -59,9 +58,9 @@ void sfc_ca_gemm_run_groups(const gemm_config_t *config, long Kb_per_layer, Task
     const long n_tasks = MbNb * KL;
     for (long g0 = 0; g0 < n_tasks; g0 += config->c_group) {
       const int g1 = (int)std::min(g0 + config->c_group, n_tasks);
-      for (long i_k = 0; i_k < Kb_per_layer; i_k += brcount) {
+      for (long i_r = 0; i_r < R; i_r++) {
 #pragma omp for nowait
-        for (int i_sfc = (int)g0; i_sfc < g1; i_sfc++) task((int)i_k, i_sfc);
+        for (int i_sfc = (int)g0; i_sfc < g1; i_sfc++) task((int)i_r, i_sfc);
       }
       // Without it, fast threads run ahead into the next group and the LLC holds two groups' C.
       if (config->c_group_barrier) {
