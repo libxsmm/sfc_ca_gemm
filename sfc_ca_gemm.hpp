@@ -186,6 +186,7 @@ typedef struct
   long c_group;                                 // C grouping (sfc_ca_gemm_groups.hpp): tasks per group, 0 = off
   long c_group_barrier;
   long c_group_layered;
+  long domains;                                 // SFC_CA_GEMM_DOMAINS (sfc_ca_gemm_domains.hpp): thread teams with own SFC band, 1 = off
   long c_sfc;                                   // experiment: SFC_CA_GEMM_C_SFC=1 stores blocked C tiles in SFC order
   long a_mpanel;                                // experiment: SFC_CA_GEMM_A_MPANEL=1 stores A blocks as [bm/16][bk/2][16][2] (lda=16)
   // K split: every layer has k_rounds rounds; layer sizes and round brcounts differ by at most 1 block.

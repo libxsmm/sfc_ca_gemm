@@ -55,7 +55,7 @@ TARGET_MODEL = sfc_ca_perf_model
 SOURCES = sfc_ca_gemm.cpp
 SOURCES_ONEDNN = sfc_ca_onednn_gemm.cpp
 PREDICTOR_SOURCES = knn_model.c knn_model_emr.c knn_model_gnr.c roofline_predictor.c
-HEADERS = sfc_ca_gemm.hpp sfc_ca_gemm_groups.hpp sfc_utils.h
+HEADERS = sfc_ca_gemm.hpp sfc_ca_gemm_groups.hpp sfc_ca_gemm_domains.hpp sfc_utils.h
 
 .PHONY: all
 all: $(TARGET) $(TARGET_ONEDNN) $(TARGET_MODEL)

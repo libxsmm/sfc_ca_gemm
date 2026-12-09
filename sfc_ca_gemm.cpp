@@ -11,6 +11,7 @@
 
 #include "sfc_ca_gemm.hpp"
 #include "sfc_ca_gemm_groups.hpp"
+#include "sfc_ca_gemm_domains.hpp"
 #include <algorithm>
 #include <vector>
 #include <fcntl.h>
@@ -238,7 +239,9 @@ void run_gemm(gemm_config_t *config, DType *A, DType *B, typename output_type<DT
           config->dequant_kernel(&eqn_param);
         }
     };
-    if (config->c_group > 0) {
+    if (config->domains > 1) {
+      sfc_ca_gemm_run_domains(config, task);
+    } else if (config->c_group > 0) {
       sfc_ca_gemm_run_groups(config, task);
     } else if (config->thread_chunk > 0) {
       // Same static task range as omp for, but all K rounds per chunk of G tiles so C stays in L2.
@@ -770,6 +773,7 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
   // Setup GEMM configuration
   gemm_config_t *gemm_cfg = setup_gemm_config<DType>(M, N, K, bm, bn, bk, kbf, K_layers, m_step, n_step, unblocked_bc, use_nts, dequant_f32 ? 1 : 0);
   sfc_ca_gemm_setup_groups(gemm_cfg, (double)bm * bn * sizeof(CType));
+  sfc_ca_gemm_setup_domains(gemm_cfg);
   if (dequant_f32) {
     gemm_cfg->a_scales = (void*)a_scales;
     gemm_cfg->b_scales = (void*)b_scales;
@@ -868,6 +872,7 @@ int gemm_benchmark(int argc, char** argv, bool dequant_f32 = false) {
     }
     printf("Experiment: C tiles bound to the owning thread's NUMA node (%.2f GB, %ld failures)\n", moved / 1e9, failed);
   }
+  sfc_ca_gemm_bind_domains<DType, CType>(gemm_cfg, A, B, C, n_layers);
 
   if (getenv("SFC_CA_GEMM_PRINT_BUFS")) {
     for (i = 0; i < n_layers; i++)

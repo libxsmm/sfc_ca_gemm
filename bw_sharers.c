@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
   char bw_list[1024];
   int len = 0;
   size_t cursor = 0;  // keeps rotating across reps and sharer counts so every panel starts cold
-  for (int s = 1; s <= T; s *= 2) {
+  for (int s = 1; s <= T; s++) {
     if (T % s) continue;
     const size_t ngroups = (size_t)(T / s);
     size_t iters = npanels / ngroups;

@@ -33,19 +33,34 @@ static void usage(const char *prog) {
     "  --c-bw <B/cycle>         per-core Bytes/cycle for C writes/reduction (default bw(1))\n"
     "  --overlap-c              exclude the final C write-backs from the critical path\n"
     "                           (C tiles evicted between K rounds and the K_layers reduction still counted)\n"
+    "  --overlap-mem <a>[,<b>]  per core time = max(compute + a * memory + b * LLC-sourced memory, memory) over\n"
+    "                           A/B loads and C re-reads (0 = fully hidden, 1 = serialized; b defaults to a);\n"
+    "                           default: per-BRGEMM max\n"
     "  --macs <MACs/cycle>      BF16 MACs/cycle/core (default 1024)\n"
     "  --eff <percent>          achieved %% of MAC peak inside BRGEMM (default 100)\n"
     "  --eff-br \"br:P,...\"       achieved %% of MAC peak per BRGEMM brcount (overrides --eff),\n"
     "                           e.g. \"8:70,16:80,32:90,64:95\"\n"
     "  --freq <GHz>             core frequency, only to report TFLOP/s\n"
     "  --l2-kb <KiB>            per-core fast memory, 0 = infinite (default 2048)\n"
+    "  --llc-mb <MiB>           shared LLC size (with --llc-bw; default: not modeled). Panel re-misses within\n"
+    "                           a K round and C re-reads hit the LLC if the per-round working set fits\n"
+    "  --llc-bw <B/cycle>       per-core Bytes/cycle for LLC hits\n"
+    "  --llc-bw-sh \"s:B,...\"     per-core Bytes/cycle of LLC-sourced first loads by sharers (default --llc-bw)\n"
+    "  --first-touch <W>        with the LLC: per K round only the earliest reader(s) of a panel slice (within W\n"
+    "                           tasks of the first) load it from memory; later readers are LLC-sourced\n"
+    "  --mem-bw-conc \"n:B,...\"   with --overlap-mem: per-core B/cycle of memory-sourced loads when n cores load from\n"
+    "                           memory at the same time (time-binned simulation); needs --mem-exp-conc\n"
+    "  --mem-exp-conc \"n:B,...\"  exposed (not hidden) cost of memory-sourced loads as B/cycle vs n; replaces alpha\n"
+    "                           for them (alpha still applies to non-overlapped C traffic, alpha_LLC to LLC loads)\n"
+    "  --c-group <tasks>        also search SFC_CA_GEMM_C_GROUP=<tasks> (C grouping) next to vanilla\n"
+    "  --domains <D>            SFC_CA_GEMM_DOMAINS=D: D thread teams, each computing its own SFC band for all K_layers\n"
     "  --kl-max <int>           max K_layers (default 16)\n"
     "  --step-max <int>         max m_step/n_step (default 4)\n"
     "  --kbf-max <int>          max k_block_factor (default 8)\n"
     "  --sched balanced|greedy  OpenMP static partition: libgomp|libomp (default balanced)\n"
     "  --in-bytes/--out-bytes   element sizes of A,B / C (default 2/2, BF16)\n"
     "  --top <int>              number of decompositions to report (default 5)\n"
-    "  --eval KL,ms,ns,kbf      evaluate only this configuration\n"
+    "  --eval KL,ms,ns,kbf[,G]  evaluate only this configuration (G: C group, default 0)\n"
     "  --dump-cores             with --eval: print every core's exact A/B/C partition\n"
     "  --dump-map <file>        write the core-ownership map of the --eval config (else of rank 1):\n"
     "                           *.svg -> colored SVG, '-' -> ASCII to stdout, otherwise ASCII file\n"
@@ -287,6 +302,8 @@ int main(int argc, char **argv) {
   bool dump_cores = false;
   std::string dump_map;
   Config one;
+  long c_group = 0;
+  long domains = 1;
   unsigned jobs = std::max(1u, std::thread::hardware_concurrency());
 
   try {
@@ -296,7 +313,12 @@ int main(int argc, char **argv) {
       if (a == "--overlap-c") { hw.overlap_c_writes = true; continue; }
       if (i + 1 >= argc) throw std::runtime_error("missing value for " + a);
       std::string v = argv[++i];
-      if (a == "--bm") p.bm = std::stol(v);
+      if (a == "--overlap-mem") {
+        size_t comma = v.find(',');
+        hw.overlap_mem = std::stod(v.substr(0, comma));
+        if (comma != std::string::npos) hw.overlap_llc = std::stod(v.substr(comma + 1));
+      }
+      else if (a == "--bm") p.bm = std::stol(v);
       else if (a == "--bn") p.bn = std::stol(v);
       else if (a == "--bk") p.bk = std::stol(v);
       else if (a == "--threads") hw.threads = std::stol(v);
@@ -319,6 +341,14 @@ int main(int argc, char **argv) {
       }
       else if (a == "--freq") hw.freq_ghz = std::stod(v);
       else if (a == "--l2-kb") hw.l2_bytes = std::stod(v) * 1024.0;
+      else if (a == "--llc-mb") hw.llc_bytes = std::stod(v) * 1048576.0;
+      else if (a == "--llc-bw") hw.llc_bw = std::stod(v);
+      else if (a == "--llc-bw-sh") hw.llc_bw_by_sharers = parse_bw(v, "--llc-bw-sh");
+      else if (a == "--first-touch") hw.first_touch_window = std::stol(v);
+      else if (a == "--mem-bw-conc") hw.mem_bw_by_conc = parse_bw(v, "--mem-bw-conc");
+      else if (a == "--mem-exp-conc") hw.mem_exp_by_conc = parse_bw(v, "--mem-exp-conc");
+      else if (a == "--c-group") c_group = std::stol(v);
+      else if (a == "--domains") domains = std::max(1L, std::stol(v));
       else if (a == "--kl-max") sp.kl_max = std::stol(v);
       else if (a == "--step-max") sp.step_max = std::stol(v);
       else if (a == "--kbf-max") sp.kbf_max = std::stol(v);
@@ -331,8 +361,8 @@ int main(int argc, char **argv) {
       else if (a == "--out-bytes") p.out_bytes = std::stod(v);
       else if (a == "--top") top = std::stol(v);
       else if (a == "--eval") {
-        if (sscanf(v.c_str(), "%ld,%ld,%ld,%ld", &one.K_layers, &one.m_step, &one.n_step, &one.kbf) != 4)
-          throw std::runtime_error("bad --eval: " + v);
+        int n = sscanf(v.c_str(), "%ld,%ld,%ld,%ld,%ld", &one.K_layers, &one.m_step, &one.n_step, &one.kbf, &one.c_group);
+        if (n != 4 && n != 5) throw std::runtime_error("bad --eval: " + v);
         eval_one = true;
       }
       else if (a == "--jobs") jobs = (unsigned)std::max(1L, std::stol(v));
@@ -378,13 +408,17 @@ int main(int argc, char **argv) {
   std::map<std::pair<long, long>, std::vector<uint32_t>> maps;
   for (auto &st : steps) maps[st] = build_sfc_map(Mb, Nb, st.first, st.second);
 
-  struct Job { long c, ms, ns; std::vector<long> kbfs; };
+  struct Job { long c, ms, ns, grp; std::vector<long> kbfs; };
   std::vector<Job> work;
+  // --c-group G searches both the vanilla schedule and groups of G tasks.
+  std::vector<long> groups = eval_one ? std::vector<long>{one.c_group} : std::vector<long>{0};
+  if (!eval_one && c_group > 0) groups.push_back(c_group);
+  for (long grp : groups)
   for (auto &st : steps) {
     for (long c = eval_one ? one.K_layers : 1; c <= (eval_one ? one.K_layers : std::min(sp.kl_max, Kb)); c++) {
       long kbpl = (Kb + c - 1) / c;
       if (c < 1 || Kb - (c - 1) * kbpl <= 0) continue;
-      Job jb{c, st.first, st.second, {}};
+      Job jb{c, st.first, st.second, grp, {}};
       if (eval_one) {
         jb.kbfs.push_back(one.kbf);
       } else {
@@ -403,7 +437,7 @@ int main(int argc, char **argv) {
     pool.emplace_back([&]() {
       for (size_t i; (i = next.fetch_add(1)) < work.size();) {
         const Job &jb = work[i];
-        Footprint fp = build_footprint(Mb, Nb, jb.c, jb.ms, jb.ns, hw, maps.at({jb.ms, jb.ns}));
+        Footprint fp = build_footprint(Mb, Nb, jb.c, jb.ms, jb.ns, hw, maps.at({jb.ms, jb.ns}), jb.grp, domains);
         for (long kbf : jb.kbfs) job_res[i].push_back(evaluate(p, hw, fp, kbf));
       }
     });
@@ -412,7 +446,7 @@ int main(int argc, char **argv) {
 
   if (eval_one && dump_cores && !work.empty()) {
     Footprint fp = build_footprint(Mb, Nb, one.K_layers, one.m_step, one.n_step, hw,
-                                   maps.at({one.m_step, one.n_step}));
+                                   maps.at({one.m_step, one.n_step}), 0, domains);
     printf("Per-core partitions for K_layers=%ld m_step=%ld n_step=%ld (tile units):\n",
            one.K_layers, one.m_step, one.n_step);
     printf("%-5s %-15s %-7s %-17s %-17s %-6s %-6s %-11s %-11s %-5s %s\n", "core", "SFC tasks", "layer",
@@ -465,7 +499,7 @@ int main(int argc, char **argv) {
     snprintf(st, sizeof st, "%ld,%ld", r.cfg.m_step, r.cfg.n_step);
     if (!uniq.empty()) {
       const Result &u = uniq.back();
-      if (u.cfg.K_layers == r.cfg.K_layers && u.brcount == r.brcount && u.patches == r.patches &&
+      if (u.cfg.K_layers == r.cfg.K_layers && u.cfg.c_group == r.cfg.c_group && u.brcount == r.brcount && u.patches == r.patches &&
           u.a_sh_min == r.a_sh_min && u.a_sh_max == r.a_sh_max && u.b_sh_min == r.b_sh_min &&
           u.b_sh_max == r.b_sh_max && std::fabs(u.a_sh_avg - r.a_sh_avg) < 1e-9 &&
           std::fabs(u.b_sh_avg - r.b_sh_avg) < 1e-9 &&
@@ -490,6 +524,12 @@ int main(int argc, char **argv) {
          hw.sched == OmpSched::Balanced ? "balanced" : "greedy");
   if (hw.freq_ghz > 0) printf("  f=%gGHz", hw.freq_ghz);
   if (hw.overlap_c_writes) printf("  C-writes=overlapped");
+  if (hw.llc_bytes > 0 && hw.llc_bw > 0) printf("  LLC=%gMiB@%gB/cyc", hw.llc_bytes / 1048576.0, hw.llc_bw);
+  if (hw.overlap_mem >= 0) printf("  alpha=%g,%g(LLC)", hw.overlap_mem, hw.alpha_llc());
+  if (hw.first_touch_window >= 0) printf("  first-touch(W=%ld)", hw.first_touch_window);
+  if (hw.conc()) printf("  mem-concurrency-sim");
+  if (c_group > 0 || one.c_group > 0) printf("  C-group=%ld", eval_one ? one.c_group : c_group);
+  if (domains > 1) printf("  domains=%ld", domains);
   printf("\nBW(sharers) [B/cyc/core]:");
   for (auto &kv : hw.bw_by_sharers) printf(" %ld:%g", kv.first, kv.second);
   if (!hw.eff_by_brcount.empty()) {
@@ -502,8 +542,11 @@ int main(int argc, char **argv) {
   if (res.empty()) { printf("No valid decomposition.\n"); return 1; }
 
   const double flops = 2.0 * (double)p.M * p.N * p.K;
-  printf("%-4s %-3s %-5s %-8s %-6s %-13s %-11s %-13s %-13s %-13s %-12s %-12s %-10s %-7s %-17s\n",
-         "rank", "KL", "ms,ns", "kbf(br)", "T'", "patch", "grid", "A-sh avg/rng", "B-sh avg/rng",
+  const bool show_grp = c_group > 0 || one.c_group > 0;
+  printf("%-4s %-3s %-5s %-8s ", "rank", "KL", "ms,ns", "kbf(br)");
+  if (show_grp) printf("%-6s ", "grp");
+  printf("%-6s %-13s %-11s %-13s %-13s %-13s %-12s %-12s %-10s %-7s %-17s\n",
+         "T'", "patch", "grid", "A-sh avg/rng", "B-sh avg/rng",
          "BW A/B B/cyc", "GEMM cyc", "Red cyc", "flop/cyc", "%peak",
          hw.freq_ghz > 0 ? "TFLOP/s" : "");
   for (long k = 0; k < std::min<long>(top, (long)res.size()); k++) {
@@ -514,8 +557,10 @@ int main(int argc, char **argv) {
     snprintf(ash, sizeof ash, "%.1f/%ld-%ld", r.a_sh_avg, r.a_sh_min, r.a_sh_max);
     snprintf(bsh, sizeof bsh, "%.1f/%ld-%ld", r.b_sh_avg, r.b_sh_min, r.b_sh_max);
     snprintf(bws, sizeof bws, "%.2f/%.2f", r.crit_a_bw, r.crit_b_bw);
-    printf("%-4ld %-3ld %-5s %-8s %-6.4g %-13s %-11s %-13s %-13s %-13s %-12.4g %-12.4g %-10.1f %-7.1f",
-           k + 1, r.cfg.K_layers, stp, kbf, r.threads_per_layer, r.patches.c_str(), r.grid.c_str(), ash, bsh, bws,
+    printf("%-4ld %-3ld %-5s %-8s ", k + 1, r.cfg.K_layers, stp, kbf);
+    if (show_grp) printf("%-6ld ", r.cfg.c_group);
+    printf("%-6.4g %-13s %-11s %-13s %-13s %-13s %-12.4g %-12.4g %-10.1f %-7.1f",
+           r.threads_per_layer, r.patches.c_str(), r.grid.c_str(), ash, bsh, bws,
            r.gemm_cycles, r.red_cycles, r.flops_per_cycle, r.pct_peak);
     if (hw.freq_ghz > 0) printf(" %-8.2f", flops / (r.total_cycles / (hw.freq_ghz * 1e9)) / 1e12);
     if (!equiv[k].empty()) printf("  (same as ms,ns:%s)", equiv[k].c_str());
@@ -536,7 +581,9 @@ int main(int argc, char **argv) {
   printf("\nRun commands (sfc_ca_gemm M N K bm bn bk kbf K_layers n_layers n_iters check dtype m_step n_step):\n");
   for (long k = 0; k < std::min<long>(top, (long)res.size()); k++) {
     const Result &r = res[k];
-    printf("  #%ld ./sfc_ca_gemm %ld %ld %ld %ld %ld %ld %ld %ld -1 10 0 BF16 %ld %ld\n", k + 1, p.M, p.N, p.K,
+    char env[48] = "";
+    if (r.cfg.c_group > 0) snprintf(env, sizeof env, "SFC_CA_GEMM_C_GROUP=%ld ", r.cfg.c_group);
+    printf("  #%ld %s./sfc_ca_gemm %ld %ld %ld %ld %ld %ld %ld %ld -1 10 0 BF16 %ld %ld\n", k + 1, env, p.M, p.N, p.K,
            p.bm, p.bn, p.bk, r.cfg.kbf, r.cfg.K_layers, r.cfg.m_step, r.cfg.n_step);
   }
   printf("\npatch: per-core C partition shapes (A panels x B panels), most common first; '*' = some core\n"

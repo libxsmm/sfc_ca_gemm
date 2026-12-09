@@ -4,6 +4,9 @@
 /sfc_ca_gemm_align64
 /brgemm_stream
 /brgemm_l2
+/brgemm_pattern
+/bw_sharers
+/bw_test
 *_build.log
 /jitdump/
 /thread_work_assignment.txt
